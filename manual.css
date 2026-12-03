@@ -1,0 +1,165 @@
+/* Manual del editor Markdown. Tokens, botones y selector de modo: ver marca.css */
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 var(--text);overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+html[data-modo=oscuro] a:not(.btn){color:var(--naranja)}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
+code,kbd,pre{font-family:var(--mono)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- Cabecera ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;max-width:1180px;margin:0 auto;padding:24px max(3vw,16px) 20px;border-bottom:1px solid var(--line)}
+.logo{display:block;height:36px;width:auto;margin-bottom:14px}
+h1{font:700 clamp(30px,5vw,40px)/1.1 var(--title);letter-spacing:-.02em;margin:0}
+.top p{margin:6px 0 0;color:var(--soft);font-style:italic}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---------- Estructura: índice + contenido ---------- */
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;max-width:1180px;margin:0 auto;padding:32px max(3vw,16px) 64px}
+.toc{position:sticky;top:24px;align-self:start;font:500 15px/1.3 var(--title)}
+.toc summary{display:none}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--soft)}
+html[data-modo=oscuro] .toc a{color:var(--soft)}
+.toc a:hover{background:var(--surface);color:var(--ink)}
+.toc .sub a{padding-left:28px;font-weight:400;font-size:14px}
+main{max-width:780px}
+
+/* ---------- Secciones y texto ---------- */
+section{margin:0 0 64px}
+h2{font:700 28px/1.2 var(--title);letter-spacing:-.01em;margin:0 0 16px}
+h3{font:600 21px/1.3 var(--title);margin:0}
+h4{font:600 17px/1.3 var(--title);margin:24px 0 8px}
+p,ul,ol{margin:0 0 16px}
+li{margin:4px 0}
+.lead{font-size:20px}
+.muted{color:var(--soft)}
+.n{font:600 13px/1 var(--title);color:var(--soft);text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px}
+kbd{display:inline-block;font:500 14px/1 var(--title);padding:4px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--src);white-space:nowrap}
+:not(pre)>code{font-size:.85em;background:var(--src);border:1px solid var(--line);padding:.05em .35em;border-radius:4px}
+.ui{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;font:500 14px/1 var(--title);padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);white-space:nowrap}
+.ui svg.i{width:18px;height:18px}
+
+/* Notas: consejo (azul) y aviso (grafito) */
+.nota{margin:0 0 20px;padding:14px 18px;border-left:4px solid var(--azul);background:var(--surface);border-radius:0 10px 10px 0}
+.nota.aviso{border-left-color:var(--ink)}
+.nota b{font:600 15px/1.4 var(--title);display:block;margin-bottom:4px}
+.nota p:last-child,.nota ul:last-child{margin-bottom:0}
+
+/* ---------- Ejemplos "Escribes → Ves" ---------- */
+.ej{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0 0 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ej>div{display:flex;flex-direction:column}
+.ej .lbl{font:600 13px/1 var(--title);color:var(--soft);padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ej>div+div{border-left:1px solid var(--line)}
+.ej pre{flex:1;margin:0;padding:14px 16px;background:var(--src);font-size:14.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.ve{flex:1;padding:14px 18px;font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+.ve>:first-child{margin-top:0}
+.ve>:last-child{margin-bottom:0}
+.ve h1{font:700 24px/1.2 var(--title);margin:0 0 .5em}
+.ve h2{font:600 19px/1.25 var(--title);margin:1em 0 .4em}
+.ve h3{font:600 16px/1.3 var(--title);margin:1em 0 .4em}
+.ve p,.ve ul,.ve ol{margin:0 0 .8em}
+.ve ul,.ve ol{padding-left:1.4em}
+.ve li.task{list-style:none}
+.ve li.task input{width:1em;height:1em;margin:0 .45em 0 -1.4em;vertical-align:-.12em;accent-color:var(--acc)}
+.ve table{border-collapse:collapse;font-size:15px}
+.ve th,.ve td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.ve th{background:var(--surface);font:600 14px/1.4 var(--title)}
+.ve pre{margin:0;padding:10px 12px;background:var(--src);border:1px solid var(--line);border-radius:8px;font-size:14px;white-space:pre-wrap}
+.ve .hl-k{color:light-dark(#B0502F,var(--naranja))}
+.ve .hl-s{color:light-dark(#5A6B42,var(--verde))}
+.ve .hl-f{color:light-dark(#3F6E9E,var(--azul))}
+.ve .hl-c{color:var(--soft);font-style:italic}
+
+/* ---------- Pantalla del editor (ilustración) ---------- */
+.mock{position:relative;margin:8px 0 24px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font:500 13px/1.3 var(--title)}
+.mock-top{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.mock-top strong{font:700 17px/1 var(--title)}
+.mock-acts{display:flex;flex-wrap:wrap;gap:22px 16px;padding-top:12px}
+.mock-chip{position:relative;display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border:1.5px solid var(--ink);border-radius:8px}
+.mock-panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mock-pane{position:relative;border:1px solid var(--line);border-radius:10px}
+.mock-pane>:first-child{border-radius:9px 9px 0 0}
+.mock-pane>:last-child{border-radius:0 0 9px 9px}
+.mock-bar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-height:40px;padding:4px 8px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--soft)}
+.mock-bar svg.i{width:17px;height:17px;margin:4px;color:var(--ink)}
+.mock-bar .dd{color:var(--ink);padding:0 6px;font-size:12px}
+.mock-bar .s{width:1px;height:16px;background:var(--gris-medio);margin:0 4px}
+.mock-src{position:relative;min-height:150px;margin:0;padding:12px;background:var(--src);font:13px/1.6 var(--mono);white-space:pre-wrap}
+.mock-out{position:relative;min-height:150px;padding:12px 14px;font:15px/1.5 var(--text)}
+.mock-out b.t{display:block;font:700 18px/1.2 var(--title);margin-bottom:6px}
+.mock-out ul{margin:6px 0 0;padding-left:1.2em}
+.mk{position:absolute;z-index:1;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--naranja);color:var(--grafito);font:700 14px/1 var(--title);box-shadow:0 0 0 3px var(--bg)}
+.legend{list-style:none;padding:0;counter-reset:l}
+.legend li{position:relative;padding-left:40px;margin:0 0 12px}
+.legend li::before{counter-increment:l;content:counter(l);position:absolute;left:0;top:2px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--naranja);color:var(--grafito);font:700 14px/1 var(--title)}
+
+/* ---------- Pasos ---------- */
+.pasos{list-style:none;padding:0;counter-reset:p}
+.pasos>li{position:relative;padding:0 0 8px 52px;margin:0 0 16px}
+.pasos>li::before{counter-increment:p;content:counter(p);position:absolute;left:0;top:0;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--naranja);color:var(--grafito);font:700 16px/1 var(--title)}
+.pasos h3{font-size:18px;line-height:34px;margin:0 0 4px}
+
+/* ---------- Fichas de herramientas ---------- */
+.ficha{margin:0 0 32px;padding:24px;border:1px solid var(--line);border-radius:14px}
+.ficha-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px}
+.ficha-h .ico{display:inline-flex;gap:2px;padding:6px;border-radius:10px;background:var(--surface)}
+.ficha-h .ico svg.i{width:22px;height:22px;margin:2px}
+.ficha-h h3{flex:1 1 auto}
+.ficha-h .keys{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font:500 14px/1 var(--title);color:var(--soft)}
+.ficha h4:first-of-type{margin-top:8px}
+
+/* ---------- Tablas del manual ---------- */
+.tw{overflow-x:auto;margin:0 0 24px}
+.tabla{border-collapse:collapse;width:100%;font-size:16px}
+.tabla th,.tabla td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.tabla th{font:600 14px/1.3 var(--title);background:var(--surface);border-bottom:0}
+.tabla td:first-child{font-family:var(--title);font-weight:500;font-size:15px}
+.tabla pre{margin:0;font-size:14px;white-space:pre-wrap}
+
+/* ---------- Preguntas frecuentes ---------- */
+details.faq{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--bg)}
+details.faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 18px;cursor:pointer;font:600 17px/1.35 var(--title);list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+details.faq[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+details.faq summary:hover{background:var(--surface);border-radius:12px}
+details.faq>div{padding:4px 18px 8px}
+
+/* ---------- Pie ---------- */
+.pie{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;padding:24px max(3vw,16px) 40px;border-top:1px solid var(--line);color:var(--soft);font:500 14px/1.3 var(--title)}
+.pie svg{width:32px;height:32px}
+
+/* ---------- Pantallas pequeñas ---------- */
+@media(max-width:960px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:24px}
+  .toc{position:static;border:1px solid var(--line);border-radius:12px}
+  .toc summary{display:flex;align-items:center;min-height:48px;padding:0 16px;cursor:pointer;font:600 16px/1 var(--title)}
+  .toc:not([open]) ol{display:none}
+  .toc ol{padding:0 6px 8px}
+}
+@media(max-width:640px){
+  body{font-size:17px}
+  .ej,.mock-panes{grid-template-columns:minmax(0,1fr)}
+  .ej>div+div{border-left:0;border-top:1px solid var(--line)}
+  .ficha{padding:18px 16px}
+  h2{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}details.faq summary::after{transition:none}}
+
+/* ---------- Impresión: papel blanco, sin navegación; "solo-chuleta" imprime solo la chuleta ---------- */
+@media print{
+  :root{color-scheme:light !important}
+  body{background:#fff;font-size:12pt}
+  .acts,.toc,.pie,.no-print{display:none !important}
+  .wrap{display:block;padding:0}
+  .top{padding:0 0 12px}
+  section{break-inside:auto;margin-bottom:28px}
+  .ficha,.ej,details.faq,.nota,tr{break-inside:avoid}
+  details.faq>div{display:block}
+  body.solo-chuleta main>section:not(#chuleta){display:none}
+  body.solo-chuleta #chuleta h2{margin-top:0}
+}

@@ -1,0 +1,38 @@
+/* ===== Marca IA para todos: tokens y componentes compartidos entre herramientas ===== */
+:root{color-scheme:light dark;
+--grafito:#141413;--crema:#FAF9F5;--gris-claro:#E8E6DC;--gris-medio:#B0AEA5;--gris-texto:#5E5D59;--naranja:#D97757;--azul:#6A9BCC;--verde:#788C5D;
+--bg:light-dark(var(--crema),var(--grafito));
+--ink:light-dark(var(--grafito),var(--crema));
+--soft:light-dark(var(--gris-texto),var(--gris-medio));
+--surface:light-dark(var(--gris-claro),#262624);
+--src:light-dark(#F3F2EB,#1C1C1B);
+--line:light-dark(#D9D6CB,#3A3936);
+--hover:light-dark(#D9D6CB,#3A3936);
+--acc:var(--naranja);
+--accsoft:light-dark(#F4DDD3,#4A2A1F);
+--title:"Poppins",Arial,sans-serif;
+--text:"Lora",Georgia,serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* Logo (SVG en línea) */
+.logo .fg{fill:var(--ink)}
+.logo .bg{fill:var(--bg)}
+.logo .dot{fill:var(--naranja)}
+
+/* Botones: secundario con borde grafito; primario naranja con texto grafito */
+.btn{display:inline-flex;align-items:center;justify-content:center;font:500 15px/1 var(--title);min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn[hidden]{display:none}
+.btn:hover{background:var(--surface)}
+.btn.primary{background:var(--naranja);border-color:var(--naranja);color:var(--grafito)}
+.btn.primary:hover{background:#E08A6D;border-color:#E08A6D}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* Selector de modo claro / oscuro */
+.modo{display:flex;gap:2px;padding:3px;border:1.5px solid var(--ink);border-radius:10px}
+.modo button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:500 15px/1 var(--title);cursor:pointer}
+.modo button:hover{background:var(--surface)}
+.modo button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.modo button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.modo svg{width:18px;height:18px}

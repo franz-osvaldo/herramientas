@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual del editor Markdown</title>
+<meta name="description" content="Guía paso a paso para escribir con formato en el editor Markdown de IA para todos.">
+<script src="marca.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="marca.css">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<!-- Íconos de la barra del editor (los mismos que ve el alumno) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bold" viewBox="0 0 24 24"><path stroke-width="2.2" d="M7 4.5h6.5a3.75 3.75 0 0 1 0 7.5H7zM7 12h7.5a3.75 3.75 0 0 1 0 7.5H7z"/></symbol>
+  <symbol id="i-italic" viewBox="0 0 24 24"><path d="M19 4.5h-8M13 19.5H5M15 4.5L9 19.5"/></symbol>
+  <symbol id="i-strike" viewBox="0 0 24 24"><path d="M16.5 6.5c-.6-1.5-2.3-2.5-4.5-2.5-2.6 0-4.5 1.5-4.5 3.5 0 1 .4 1.8 1.2 2.5M15.6 14.5c.6.6.9 1.3.9 2 0 2-2 3.5-4.5 3.5-2.4 0-4.1-1.1-4.6-2.8M4 12h16"/></symbol>
+  <symbol id="i-icode" viewBox="0 0 24 24"><path d="M9 7.5L4.5 12 9 16.5M15 7.5l4.5 4.5-4.5 4.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a4.5 4.5 0 0 0 6.8.5l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6M14 10.5a4.5 4.5 0 0 0-6.8-.5l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></symbol>
+  <symbol id="i-ol" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M4 4h1.5v5M3.5 9h3.5M6.5 19.5H3.5c0-1.2 3-2 3-3.5 0-.8-.7-1.3-1.5-1.3-.7 0-1.2.3-1.5.8"/></symbol>
+  <symbol id="i-ul" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11"/><circle cx="5" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="18" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1.2"/><path d="M4.6 7l1.2 1.2L7.6 6"/><rect x="3" y="14" width="6" height="6" rx="1.2"/><path d="M12 7h9M12 17h9"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.8h18M9 4v16M15 4v16"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9.5L7.5 12l2.5 2.5M14 9.5l2.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+
+<header class="top">
+  <div>
+    <svg class="logo" viewBox="0 0 600 140" role="img" aria-label="IA para todos">
+  <g transform="translate(20, 20)">
+    <circle class="fg" cx="50" cy="50" r="46"/>
+    <circle cx="50" cy="29" r="6.5" class="dot"/>
+    <rect x="45.5" y="41" width="9" height="32" rx="2" class="bg"/>
+  </g>
+  <path d="M147.852 48.104Q147.852 45.624 149.619 43.981Q151.386 42.338 154.176 42.338Q156.904 42.338 158.671 43.981Q160.438 45.624 160.438 48.104Q160.438 50.522 158.671 52.165Q156.904 53.808 154.176 53.808Q151.386 53.808 149.619 52.165Q147.852 50.522 147.852 48.104ZM159.446 57.404V92.0H148.844V57.404ZM178.278 56.908Q181.93599999999998 56.908 184.695 58.396Q187.454 59.884 188.942 62.302V57.404H199.54399999999998V92.0H188.942V87.102Q187.392 89.52 184.63299999999998 91.008Q181.874 92.496 178.21599999999998 92.496Q174.0 92.496 170.528 90.29499999999999Q167.05599999999998 88.094 165.041 84.03299999999999Q163.02599999999998 79.972 163.02599999999998 74.64Q163.02599999999998 69.30799999999999 165.041 65.27799999999999Q167.05599999999998 61.248000000000005 170.528 59.078Q174.0 56.908 178.278 56.908ZM181.378 66.146Q178.21599999999998 66.146 176.015 68.40899999999999Q173.814 70.672 173.814 74.64Q173.814 78.608 176.015 80.93299999999999Q178.21599999999998 83.258 181.378 83.258Q184.54 83.258 186.74099999999999 80.964Q188.942 78.67 188.942 74.702Q188.942 70.73400000000001 186.74099999999999 68.44Q184.54 66.146 181.378 66.146ZM237.642 56.908Q241.92 56.908 245.392 59.078Q248.86399999999998 61.248000000000005 250.87899999999996 65.27799999999999Q252.89399999999998 69.30799999999999 252.89399999999998 74.64Q252.89399999999998 79.972 250.87899999999996 84.03299999999999Q248.86399999999998 88.094 245.392 90.29499999999999Q241.92 92.496 237.642 92.496Q234.046 92.496 231.28699999999998 91.008Q228.528 89.52 226.97799999999998 87.164V108.492H216.37599999999998V57.404H226.97799999999998V62.302Q228.528 59.884 231.25599999999997 58.396Q233.98399999999998 56.908 237.642 56.908ZM234.48 66.146Q231.31799999999998 66.146 229.117 68.44Q226.916 70.73400000000001 226.916 74.702Q226.916 78.67 229.117 80.964Q231.31799999999998 83.258 234.48 83.258Q237.642 83.258 239.874 80.93299999999999Q242.106 78.608 242.106 74.64Q242.106 70.672 239.90499999999997 68.40899999999999Q237.70399999999998 66.146 234.48 66.146ZM269.618 56.908Q273.276 56.908 276.03499999999997 58.396Q278.794 59.884 280.282 62.302V57.404H290.884V92.0H280.282V87.102Q278.73199999999997 89.52 275.97299999999996 91.008Q273.214 92.496 269.556 92.496Q265.34 92.496 261.868 90.29499999999999Q258.396 88.094 256.381 84.03299999999999Q254.36599999999999 79.972 254.36599999999999 74.64Q254.36599999999999 69.30799999999999 256.381 65.27799999999999Q258.396 61.248000000000005 261.868 59.078Q265.34 56.908 269.618 56.908ZM272.718 66.146Q269.556 66.146 267.355 68.40899999999999Q265.154 70.672 265.154 74.64Q265.154 78.608 267.355 80.93299999999999Q269.556 83.258 272.718 83.258Q275.88 83.258 278.081 80.964Q280.282 78.67 280.282 74.702Q280.282 70.73400000000001 278.081 68.44Q275.88 66.146 272.718 66.146ZM318.024 57.032000000000004V68.254H315.11Q311.142 68.254 309.158 69.959Q307.17400000000004 71.664 307.17400000000004 75.94200000000001V92.0H296.572V57.404H307.17400000000004V63.17Q309.034 60.318 311.824 58.675Q314.61400000000003 57.032000000000004 318.024 57.032000000000004ZM334.252 56.908Q337.91 56.908 340.669 58.396Q343.428 59.884 344.916 62.302V57.404H355.51800000000003V92.0H344.916V87.102Q343.366 89.52 340.60699999999997 91.008Q337.848 92.496 334.19 92.496Q329.974 92.496 326.502 90.29499999999999Q323.03000000000003 88.094 321.015 84.03299999999999Q319.0 79.972 319.0 74.64Q319.0 69.30799999999999 321.015 65.27799999999999Q323.03000000000003 61.248000000000005 326.502 59.078Q329.974 56.908 334.252 56.908ZM337.35200000000003 66.146Q334.19 66.146 331.98900000000003 68.40899999999999Q329.788 70.672 329.788 74.64Q329.788 78.608 331.98900000000003 80.93299999999999Q334.19 83.258 337.35200000000003 83.258Q340.514 83.258 342.71500000000003 80.964Q344.916 78.67 344.916 74.702Q344.916 70.73400000000001 342.71500000000003 68.44Q340.514 66.146 337.35200000000003 66.146ZM391.632 83.01V92.0H386.23800000000006Q380.47200000000004 92.0 377.24800000000005 89.179Q374.024 86.358 374.024 79.972V66.208H369.80800000000005V57.404H374.024V48.972H384.62600000000003V57.404H391.57000000000005V66.208H384.62600000000003V80.096Q384.62600000000003 81.646 385.37 82.328Q386.11400000000003 83.01 387.85 83.01ZM393.41400000000004 74.702Q393.41400000000004 69.37 395.77000000000004 65.309Q398.12600000000003 61.248000000000005 402.2180000000001 59.078Q406.31000000000006 56.908 411.39400000000006 56.908Q416.47800000000007 56.908 420.57000000000005 59.078Q424.66200000000003 61.248000000000005 427.01800000000003 65.309Q429.374 69.37 429.374 74.702Q429.374 80.034 426.987 84.095Q424.6 88.156 420.47700000000003 90.326Q416.35400000000004 92.496 411.27000000000004 92.496Q406.18600000000004 92.496 402.12500000000006 90.326Q398.0640000000001 88.156 395.73900000000003 84.126Q393.41400000000004 80.096 393.41400000000004 74.702ZM418.58600000000007 74.702Q418.58600000000007 70.548 416.50900000000007 68.316Q414.4320000000001 66.084 411.39400000000006 66.084Q408.29400000000004 66.084 406.24800000000005 68.285Q404.20200000000006 70.486 404.20200000000006 74.702Q404.20200000000006 78.856 406.21700000000004 81.088Q408.232 83.32 411.27000000000004 83.32Q414.30800000000005 83.32 416.44700000000006 81.088Q418.58600000000007 78.856 418.58600000000007 74.702ZM446.16 56.908Q449.57000000000005 56.908 452.3910000000001 58.334Q455.21200000000005 59.76 456.824 62.178V46.12H467.42600000000004V92.0H456.824V87.04Q455.336 89.52 452.577 91.008Q449.81800000000004 92.496 446.16 92.496Q441.882 92.496 438.41 90.29499999999999Q434.93800000000005 88.094 432.923 84.03299999999999Q430.908 79.972 430.908 74.64Q430.908 69.30799999999999 432.923 65.27799999999999Q434.93800000000005 61.248000000000005 438.41 59.078Q441.882 56.908 446.16 56.908ZM449.26000000000005 66.146Q446.098 66.146 443.89700000000005 68.40899999999999Q441.696 70.672 441.696 74.64Q441.696 78.608 443.89700000000005 80.93299999999999Q446.098 83.258 449.26000000000005 83.258Q452.422 83.258 454.62300000000005 80.964Q456.824 78.67 456.824 74.702Q456.824 70.73400000000001 454.62300000000005 68.44Q452.422 66.146 449.26000000000005 66.146ZM471.00600000000003 74.702Q471.00600000000003 69.37 473.362 65.309Q475.718 61.248000000000005 479.81000000000006 59.078Q483.90200000000004 56.908 488.98600000000005 56.908Q494.07000000000005 56.908 498.16200000000003 59.078Q502.254 61.248000000000005 504.61 65.309Q506.966 69.37 506.966 74.702Q506.966 80.034 504.579 84.095Q502.192 88.156 498.069 90.326Q493.946 92.496 488.862 92.496Q483.778 92.496 479.71700000000004 90.326Q475.65600000000006 88.156 473.331 84.126Q471.00600000000003 80.096 471.00600000000003 74.702ZM496.17800000000005 74.702Q496.17800000000005 70.548 494.10100000000006 68.316Q492.02400000000006 66.084 488.98600000000005 66.084Q485.886 66.084 483.84000000000003 68.285Q481.79400000000004 70.486 481.79400000000004 74.702Q481.79400000000004 78.856 483.809 81.088Q485.824 83.32 488.862 83.32Q491.90000000000003 83.32 494.03900000000004 81.088Q496.17800000000005 78.856 496.17800000000005 74.702ZM508.748 80.654H519.226Q519.412 82.452 520.9000000000001 83.568Q522.388 84.684 524.558 84.684Q526.542 84.684 527.627 83.90899999999999Q528.712 83.134 528.712 81.894Q528.712 80.406 527.162 79.69300000000001Q525.612 78.98 522.14 78.112Q518.42 77.244 515.94 76.283Q513.46 75.322 511.66200000000003 73.245Q509.86400000000003 71.168 509.86400000000003 67.634Q509.86400000000003 64.658 511.507 62.209Q513.15 59.76 516.3430000000001 58.334Q519.5360000000001 56.908 523.938 56.908Q530.448 56.908 534.1990000000001 60.132000000000005Q537.95 63.356 538.508 68.688H528.712Q528.464 66.89 527.1310000000001 65.836Q525.798 64.782 523.628 64.782Q521.768 64.782 520.7760000000001 65.495Q519.784 66.208 519.784 67.44800000000001Q519.784 68.936 521.365 69.68Q522.946 70.424 526.294 71.168Q530.138 72.16 532.556 73.121Q534.974 74.082 536.8030000000001 76.221Q538.6320000000001 78.36 538.694 81.956Q538.694 84.994 536.989 87.381Q535.284 89.768 532.091 91.132Q528.898 92.496 524.682 92.496Q520.1560000000001 92.496 516.6220000000001 90.946Q513.088 89.396 511.04200000000003 86.699Q508.99600000000004 84.002 508.748 80.654Z" class="fg"/>
+</svg>
+    <h1>Manual del editor Markdown</h1>
+    <p>Todo lo que necesitas para escribir con formato, paso a paso.</p>
+  </div>
+  <div class="acts">
+    <div class="modo" role="group" aria-label="Modo de color">
+      <button type="button" data-modo="claro" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Claro</button>
+      <button type="button" data-modo="oscuro" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Oscuro</button>
+    </div>
+    <a class="btn primary" href="index.html">Abrir el editor</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <details class="toc" id="toc" open>
+    <summary>Contenido</summary>
+    <nav aria-label="Contenido del manual">
+      <ol>
+        <li><a href="#bienvenida">1. Bienvenida</a></li>
+        <li><a href="#pantalla">2. Conoce la pantalla</a></li>
+        <li><a href="#primeros-pasos">3. Tu primer documento</a></li>
+        <li><a href="#herramientas">4. Guía de herramientas</a></li>
+        <li class="sub"><a href="#titulos">Títulos</a></li>
+        <li class="sub"><a href="#resaltar">Negrita, cursiva y más</a></li>
+        <li class="sub"><a href="#enlaces">Enlaces</a></li>
+        <li class="sub"><a href="#listas">Listas</a></li>
+        <li class="sub"><a href="#tablas">Tablas</a></li>
+        <li class="sub"><a href="#codigo">Bloques de código</a></li>
+        <li><a href="#guardar">5. Guardar y compartir</a></li>
+        <li><a href="#atajos">6. Atajos de teclado</a></li>
+        <li><a href="#preguntas">7. Preguntas frecuentes</a></li>
+        <li><a href="#chuleta">8. Chuleta para imprimir</a></li>
+      </ol>
+    </nav>
+  </details>
+
+<main>
+
+<!-- ===================== 1. Bienvenida ===================== -->
+<section id="bienvenida">
+  <p class="n">Sección 1</p>
+  <h2>Bienvenida</h2>
+  <p class="lead">Este editor te ayuda a escribir textos con formato (títulos, listas, negritas, tablas) usando <strong>Markdown</strong>. Escribes a la izquierda y, al instante, ves el resultado a la derecha.</p>
+
+  <h4>¿Qué es Markdown?</h4>
+  <p>Markdown es una forma de dar formato a un texto usando unos pocos signos del teclado. Por ejemplo, si encierras una palabra entre dos pares de asteriscos, <code>**así**</code>, se verá en <strong>negrita</strong>. Si empiezas una línea con <code>#</code>, se convierte en un título.</p>
+  <p>No necesitas memorizar nada para empezar: los botones de la barra escriben esos signos por ti. Con el uso, los irás reconociendo solo.</p>
+
+  <h4>¿Por qué aprenderlo en este diplomado?</h4>
+  <p>Porque es el idioma de formato de la inteligencia artificial:</p>
+  <ul>
+    <li><strong>La IA responde en Markdown.</strong> Los títulos, listas y negritas que ves en las respuestas de ChatGPT, Claude o Gemini están escritos así.</li>
+    <li><strong>La IA entiende mejor tus instrucciones ordenadas.</strong> Si organizas lo que le pides (tu <em>prompt</em>) con títulos y listas, distingue con claridad el contexto, la tarea y el formato que esperas.</li>
+    <li><strong>Sirve en muchos otros lugares.</strong> Herramientas como Notion, Obsidian o Moodle también lo entienden.</li>
+  </ul>
+  <p>Este es un ejemplo de una instrucción para la IA escrita en Markdown:</p>
+  <div class="ej">
+    <div><span class="lbl">Escribes</span><pre>## Contexto
+Soy docente de biología de secundaria.
+
+## Tarea
+Prepara un cuestionario de **5 preguntas** sobre la célula.
+
+## Formato
+- Preguntas de opción múltiple
+- Incluye las respuestas al final</pre></div>
+    <div><span class="lbl">Ves</span><div class="ve">
+      <h2>Contexto</h2><p>Soy docente de biología de secundaria.</p>
+      <h2>Tarea</h2><p>Prepara un cuestionario de <strong>5 preguntas</strong> sobre la célula.</p>
+      <h2>Formato</h2><ul><li>Preguntas de opción múltiple</li><li>Incluye las respuestas al final</li></ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 2. Pantalla ===================== -->
+<section id="pantalla">
+  <p class="n">Sección 2</p>
+  <h2>Conoce la pantalla</h2>
+  <p>El editor tiene dos mitades, como un cuaderno abierto: en una escribes y en la otra ves cómo queda.</p>
+
+  <div class="mock" role="img" aria-label="Dibujo del editor con seis partes numeradas, que se explican a continuación">
+    <div class="mock-top">
+      <strong>Editor Markdown</strong>
+      <div class="mock-acts">
+        <span class="mock-chip">Claro · Oscuro<span class="mk" style="top:-20px;right:-14px">4</span></span>
+        <span class="mock-chip">Ayuda<span class="mk" style="top:-20px;right:-14px">5</span></span>
+        <span class="mock-chip">Abrir · Copiar · Descargar<span class="mk" style="top:-20px;right:-14px">6</span></span>
+      </div>
+    </div>
+    <div class="mock-panes">
+      <div class="mock-pane">
+        <div class="mock-bar">
+          <span class="dd">Texto normal ▾</span><span class="s"></span>
+          <svg class="i"><use href="#i-bold"/></svg><svg class="i"><use href="#i-italic"/></svg><svg class="i"><use href="#i-strike"/></svg><svg class="i"><use href="#i-icode"/></svg><svg class="i"><use href="#i-link"/></svg><span class="s"></span>
+          <svg class="i"><use href="#i-ol"/></svg><svg class="i"><use href="#i-ul"/></svg><svg class="i"><use href="#i-task"/></svg><svg class="i"><use href="#i-table"/></svg><svg class="i"><use href="#i-code"/></svg>
+          <span class="mk" style="top:-14px;left:-12px">1</span>
+        </div>
+        <pre class="mock-src"># Mi clase
+
+Hoy veremos **la célula**.
+
+- Núcleo
+- Membrana<span class="mk" style="bottom:8px;right:8px">2</span></pre>
+      </div>
+      <div class="mock-pane">
+        <div class="mock-bar">Vista previa</div>
+        <div class="mock-out">
+          <b class="t">Mi clase</b>
+          Hoy veremos <strong>la célula</strong>.
+          <ul><li>Núcleo</li><li>Membrana</li></ul>
+          <span class="mk" style="bottom:8px;right:8px">3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="legend">
+    <li><strong>Barra de herramientas.</strong> Botones para dar formato: títulos, negrita, listas, tablas y más. Si dejas el puntero sobre un botón, aparece su nombre y su atajo de teclado.</li>
+    <li><strong>Zona de escritura.</strong> Aquí escribes. Lo que ves en esta zona es Markdown: tu texto con los signos de formato.</li>
+    <li><strong>Vista previa.</strong> Muestra cómo se verá tu texto ya formateado. Se actualiza mientras escribes.</li>
+    <li><strong>Modo claro u oscuro.</strong> Cambia los colores de la pantalla. El editor recuerda tu elección.</li>
+    <li><strong>Ayuda.</strong> Abre este manual en otra pestaña.</li>
+    <li><strong>Botones de archivo.</strong> <span class="ui">Abrir archivo</span> carga un archivo <code>.md</code> que guardaste antes, <span class="ui">Copiar Markdown</span> copia todo tu texto para pegarlo donde lo necesites y <span class="ui">Descargar .md</span> lo guarda como archivo en tu computadora.</li>
+  </ol>
+  <div class="nota"><b>En el celular</b><p>Las dos mitades se ponen una debajo de la otra: arriba escribes y, bajando, ves el resultado.</p></div>
+</section>
+
+<!-- ===================== 3. Primeros pasos ===================== -->
+<section id="primeros-pasos">
+  <p class="n">Sección 3</p>
+  <h2>Tu primer documento en 5 pasos</h2>
+  <p>Abre el <a href="index.html">editor</a> en otra pestaña y sigue estos pasos. Te tomará unos cinco minutos.</p>
+
+  <ol class="pasos">
+    <li>
+      <h3>Escribe un título</h3>
+      <p>Haz clic en la zona de escritura. En el menú <span class="ui">Texto normal <svg class="i"><use href="#i-down"/></svg></span> elige <strong>Título 1</strong> y escribe <em>Mi primera clase</em>. Verás que el editor añade <code>#</code> al principio de la línea.</p>
+    </li>
+    <li>
+      <h3>Escribe un párrafo</h3>
+      <p>Pulsa <kbd>Enter</kbd> <strong>dos veces</strong> y escribe una frase corta, por ejemplo: <em>Hoy vamos a repasar los temas de la unidad.</em></p>
+      <p class="muted"><strong>¿Por qué dos veces?</strong> Entre dos párrafos, una línea en blanco es lo que los separa; con un solo <kbd>Enter</kbd> se unirían. Después de un título bastaría con uno, pero dejar una línea en blanco entre bloques es una buena costumbre: tu texto se lee mejor y funciona en cualquier plataforma.</p>
+    </li>
+    <li>
+      <h3>Haz una lista</h3>
+      <p>Pulsa <kbd>Enter</kbd> dos veces más y luego el botón <span class="ui"><svg class="i"><use href="#i-ul"/></svg> Lista de viñetas</span>. Escribe tres temas; cada <kbd>Enter</kbd> crea una viñeta nueva. Para terminar la lista, pulsa <kbd>Enter</kbd> en una viñeta vacía.</p>
+    </li>
+    <li>
+      <h3>Destaca una palabra</h3>
+      <p>Selecciona una palabra con el ratón y pulsa <span class="ui"><svg class="i"><use href="#i-bold"/></svg> Negrita</span> (o <kbd>Ctrl</kbd>+<kbd>B</kbd>). En la vista previa aparecerá resaltada.</p>
+    </li>
+    <li>
+      <h3>Guarda el resultado</h3>
+      <p>Pulsa <span class="ui">Descargar .md</span> (o <kbd>Ctrl</kbd>+<kbd>S</kbd>) para guardar tu documento como archivo. Si prefieres usarlo enseguida, pulsa <span class="ui">Copiar Markdown</span> y pega el texto donde lo necesites, por ejemplo en un chat con IA.</p>
+    </li>
+  </ol>
+
+  <p>Si seguiste los pasos, tendrás algo así:</p>
+  <div class="ej">
+    <div><span class="lbl">Escribes</span><pre># Mi primera clase
+
+Hoy vamos a repasar los temas de la **unidad**.
+
+- La célula
+- Los tejidos
+- Los órganos</pre></div>
+    <div><span class="lbl">Ves</span><div class="ve">
+      <h1>Mi primera clase</h1>
+      <p>Hoy vamos a repasar los temas de la <strong>unidad</strong>.</p>
+      <ul><li>La célula</li><li>Los tejidos</li><li>Los órganos</li></ul>
+    </div></div>
+  </div>
+  <div class="nota"><b>Si te equivocas</b><p>Pulsa <kbd>Ctrl</kbd>+<kbd>Z</kbd> para deshacer el último cambio, incluidos los que hacen los botones.</p></div>
+</section>
+
+<!-- ===================== 4. Herramientas ===================== -->
+<section id="herramientas">
+  <p class="n">Sección 4</p>
+  <h2>Guía de herramientas</h2>
+  <p>Cada ficha explica para qué sirve una herramienta, cómo se usa y qué escribe en Markdown. Casi todos los botones funcionan igual: <strong>si los pulsas otra vez, quitan el formato</strong>.</p>
+  <p class="muted">En Mac, usa <kbd>Cmd</kbd> donde dice <kbd>Ctrl</kbd>, y <kbd>Opción</kbd> donde dice <kbd>Alt</kbd>.</p>
+
+  <!-- Títulos -->
+  <article class="ficha" id="titulos">
+    <div class="ficha-h">
+      <span class="ui">Texto normal <svg class="i"><use href="#i-down"/></svg></span>
+      <h3>Títulos</h3>
+      <span class="keys"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> a <kbd>3</kbd></span>
+    </div>
+    <p>Organizan tu documento en partes, como los capítulos y subcapítulos de un libro.</p>
+    <h4>Cómo se usa</h4>
+    <ul>
+      <li>Pon el cursor en la línea y elige <strong>Título 1</strong>, <strong>Título 2</strong> o <strong>Título 3</strong> en el menú <span class="ui">Texto normal <svg class="i"><use href="#i-down"/></svg></span>.</li>
+      <li>Para que vuelva a ser texto común, elige <strong>Texto normal</strong> en el menú o repite el atajo del título. Por ejemplo, en un Título 1, pulsa otra vez <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>.</li>
+      <li>El menú siempre muestra el estilo de la línea donde está el cursor.</li>
+    </ul>
+    <div class="ej">
+      <div><span class="lbl">Escribes</span><pre># Título 1
+## Título 2
+### Título 3</pre></div>
+      <div><span class="lbl">Ves</span><div class="ve"><h1>Título 1</h1><h2>Título 2</h2><h3>Título 3</h3></div></div>
+    </div>
+    <div class="nota"><b>Consejo</b><p>Usa <strong>Título 1</strong> una sola vez, para el nombre del documento, y <strong>Título 2</strong> para cada parte.</p></div>
+  </article>
+
+  <!-- Resaltar -->
+  <article class="ficha" id="resaltar">
+    <div class="ficha-h">
+      <span class="ico"><svg class="i"><use href="#i-bold"/></svg><svg class="i"><use href="#i-italic"/></svg><svg class="i"><use href="#i-strike"/></svg><svg class="i"><use href="#i-icode"/></svg></span>
+      <h3>Negrita, cursiva, tachado y código</h3>
+    </div>
+    <p>Resaltan palabras o frases dentro de un párrafo.</p>
+    <h4>Cómo se usa</h4>
+    <ul>
+      <li><strong>Con texto seleccionado:</strong> pulsa el botón y el formato se aplica a la selección.</li>
+      <li><strong>Con el cursor dentro de una palabra:</strong> el formato se aplica a la palabra entera.</li>
+      <li><strong>Sin nada alrededor:</strong> aparece un texto de ejemplo seleccionado; escribe encima.</li>
+      <li><strong>Para quitarlo:</strong> pon el cursor dentro del texto con formato y pulsa el mismo botón.</li>
+    </ul>
+    <div class="tw"><table class="tabla">
+      <thead><tr><th>Formato</th><th>Atajo</th><th>Escribes</th><th>Ves</th></tr></thead>
+      <tbody>
+        <tr><td>Negrita</td><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td><code>**importante**</code></td><td><strong>importante</strong></td></tr>
+        <tr><td>Cursiva</td><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td><code>_título de un libro_</code></td><td><em>título de un libro</em></td></tr>
+        <tr><td>Tachado</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd></td><td><code>~~ya no va~~</code></td><td><s>ya no va</s></td></tr>
+        <tr><td>Código en línea</td><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td><code>`print()`</code></td><td><code>print()</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="nota"><b>Consejo</b><p>Los formatos se pueden combinar: <code>**_muy importante_**</code> se ve en <strong><em>negrita y cursiva</em></strong>.</p></div>
+  </article>
+
+  <!-- Enlaces -->
+  <article class="ficha" id="enlaces">
+    <div class="ficha-h">
+      <span class="ico"><svg class="i"><use href="#i-link"/></svg></span>
+      <h3>Enlaces</h3>
+      <span class="keys"><kbd>Ctrl</kbd>+<kbd>K</kbd></span>
+    </div>
+    <p>Convierten un texto en un vínculo a una página web.</p>
+    <h4>Cómo se usa</h4>
+    <ol>
+      <li>Selecciona el texto que quieres convertir en enlace (por ejemplo, <em>página del curso</em>).</li>
+      <li>Pulsa el botón de enlace. Se abre una pequeña ventana con dos campos: <strong>Texto que se verá</strong> y <strong>Dirección (URL)</strong>.</li>
+      <li>Escribe o pega la dirección y pulsa <strong>Insertar</strong>.</li>
+    </ol>
+    <ul>
+      <li>Si escribes <code>www.ejemplo.com</code>, el editor completa el <code>https://</code> por ti. Si escribes un correo, lo convierte en un enlace para enviar un correo.</li>
+      <li><strong>Para cambiar o quitar un enlace:</strong> pon el cursor sobre él y pulsa el botón. La ventana se abre con sus datos y con la opción <strong>Quitar enlace</strong>.</li>
+      <li>En la vista previa, los enlaces se abren en una pestaña nueva para que no pierdas el editor.</li>
+    </ul>
+    <div class="ej">
+      <div><span class="lbl">Escribes</span><pre>Revisa la [página del curso](https://www.ejemplo.com).</pre></div>
+      <div><span class="lbl">Ves</span><div class="ve"><p>Revisa la <a href="https://www.ejemplo.com" target="_blank" rel="noopener noreferrer">página del curso</a>.</p></div></div>
+    </div>
+  </article>
+
+  <!-- Listas -->
+  <article class="ficha" id="listas">
+    <div class="ficha-h">
+      <span class="ico"><svg class="i"><use href="#i-ol"/></svg><svg class="i"><use href="#i-ul"/></svg><svg class="i"><use href="#i-task"/></svg></span>
+      <h3>Listas</h3>
+    </div>
+    <p>Hay tres tipos de lista: numerada, de viñetas y de tareas.</p>
+    <div class="tw"><table class="tabla">
+      <thead><tr><th>Lista</th><th>Atajo</th><th>Para qué</th></tr></thead>
+      <tbody>
+        <tr><td>Numerada</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>7</kbd></td><td>Pasos o elementos en un orden.</td></tr>
+        <tr><td>De viñetas</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd></td><td>Elementos sin un orden particular.</td></tr>
+        <tr><td>De tareas</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd></td><td>Pendientes que se marcan al terminarlos.</td></tr>
+      </tbody>
+    </table></div>
+    <h4>Cómo se usa</h4>
+    <ul>
+      <li>En una línea vacía, pulsa el botón y empieza a escribir.</li>
+      <li>Para convertir varias líneas a la vez, selecciónalas y pulsa el botón.</li>
+      <li>Al pulsar <kbd>Enter</kbd>, el editor crea el siguiente elemento solo. Para terminar la lista, pulsa <kbd>Enter</kbd> en un elemento vacío.</li>
+      <li>Con una lista seleccionada, puedes cambiarla de tipo pulsando el botón de otra lista.</li>
+      <li><strong>Para marcar una tarea como hecha,</strong> cambia <code>[ ]</code> por <code>[x]</code>.</li>
+    </ul>
+    <div class="ej">
+      <div><span class="lbl">Escribes</span><pre>1. Leer el texto
+2. Hacer el resumen
+
+- Lápiz
+- Cuaderno
+
+- [x] Enviar la tarea
+- [ ] Preparar la exposición</pre></div>
+      <div><span class="lbl">Ves</span><div class="ve">
+        <ol><li>Leer el texto</li><li>Hacer el resumen</li></ol>
+        <ul><li>Lápiz</li><li>Cuaderno</li></ul>
+        <ul><li class="task"><input type="checkbox" checked disabled aria-label="Hecha"> Enviar la tarea</li><li class="task"><input type="checkbox" disabled aria-label="Pendiente"> Preparar la exposición</li></ul>
+      </div></div>
+    </div>
+  </article>
+
+  <!-- Tablas -->
+  <article class="ficha" id="tablas">
+    <div class="ficha-h">
+      <span class="ico"><svg class="i"><use href="#i-table"/></svg></span>
+      <h3>Tablas</h3>
+    </div>
+    <p>Ordenan información en filas y columnas, por ejemplo un horario o una rúbrica.</p>
+    <h4>Cómo se usa</h4>
+    <ol>
+      <li>Pulsa el botón de tabla. Aparece una cuadrícula.</li>
+      <li>Mueve el puntero para elegir cuántas columnas y filas quieres, y haz clic. Con el teclado, usa las flechas y <kbd>Enter</kbd>.</li>
+      <li>El editor escribe la tabla con textos de ejemplo. Reemplázalos por tu contenido.</li>
+    </ol>
+    <ul>
+      <li>La <strong>primera fila</strong> es el encabezado y se ve resaltada.</li>
+      <li>Las barras <code>|</code> separan las celdas. La fila de guiones <code>---</code> separa el encabezado del resto; no la borres.</li>
+      <li>No hace falta que las barras queden alineadas: la tabla se verá bien igual.</li>
+    </ul>
+    <div class="ej">
+      <div><span class="lbl">Escribes</span><pre>| Día    | Tema      |
+| ------ | --------- |
+| Lunes  | La célula |
+| Martes | Tejidos |</pre></div>
+      <div><span class="lbl">Ves</span><div class="ve"><table><thead><tr><th>Día</th><th>Tema</th></tr></thead><tbody><tr><td>Lunes</td><td>La célula</td></tr><tr><td>Martes</td><td>Tejidos</td></tr></tbody></table></div></div>
+    </div>
+  </article>
+
+  <!-- Código -->
+  <article class="ficha" id="codigo">
+    <div class="ficha-h">
+      <span class="ico"><svg class="i"><use href="#i-code"/></svg></span>
+      <h3>Bloques de código</h3>
+      <span class="keys"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd></span>
+    </div>
+    <p>Muestran código de programación o cualquier texto que deba verse exactamente como lo escribiste, sin formato. Si no enseñas programación, también sirven para mostrar un <em>prompt</em> de ejemplo.</p>
+    <h4>Cómo se usa</h4>
+    <ol>
+      <li>Pon el cursor en una línea vacía o selecciona las líneas que quieres convertir.</li>
+      <li>Pulsa el botón. Se abre un menú para elegir el lenguaje: Python, JavaScript, HTML, CSS, SQL, Java, C++, JSON o <strong>Sin lenguaje</strong>.</li>
+      <li>Escribe o pega el código dentro del bloque.</li>
+    </ol>
+    <ul>
+      <li>Si eliges un lenguaje, la vista previa colorea el código para que sea más fácil de leer.</li>
+      <li>Cada bloque de la vista previa tiene un botón <span class="ui">Copiar</span> para copiar solo ese código.</li>
+      <li><strong>Para cambiar el lenguaje o quitar el bloque:</strong> pon el cursor dentro y pulsa el botón otra vez.</li>
+    </ul>
+    <div class="ej">
+      <div><span class="lbl">Escribes</span><pre>```python
+# Saludo
+print("Hola, clase")
+```</pre></div>
+      <div><span class="lbl">Ves</span><div class="ve"><pre><span class="hl-c"># Saludo</span>
+<span class="hl-f">print</span>(<span class="hl-s">"Hola, clase"</span>)</pre></div></div>
+    </div>
+    <div class="nota"><b>¿Y el código en línea?</b><p>Para una palabra suelta dentro de una frase, como <code>print()</code>, usa el botón de código en línea (<kbd>Ctrl</kbd>+<kbd>E</kbd>), explicado en <a href="#resaltar">Negrita, cursiva, tachado y código</a>.</p></div>
+  </article>
+</section>
+
+<!-- ===================== 5. Guardar ===================== -->
+<section id="guardar">
+  <p class="n">Sección 5</p>
+  <h2>Guardar y compartir</h2>
+
+  <h4>Tu texto se guarda solo</h4>
+  <p>Mientras escribes, el editor guarda tu texto automáticamente. Si cierras la pestaña y vuelves a abrir el editor, lo encontrarás tal como lo dejaste.</p>
+  <div class="nota aviso">
+    <b>Importante: se guarda solo en este navegador</b>
+    <ul>
+      <li>Tu texto se guarda en esta computadora y en este navegador. No lo verás si abres el editor en otro equipo, en el celular o en otro navegador.</li>
+      <li>En una ventana de incógnito, el texto se borra al cerrarla.</li>
+      <li>Si borras los datos de navegación, también se borra tu texto.</li>
+      <li>El editor guarda <strong>un solo documento</strong>. Si empiezas otro, reemplazas el anterior.</li>
+    </ul>
+    <p>Cuando termines algo importante, <strong>descárgalo como archivo</strong> con el botón <span class="ui">Descargar .md</span>.</p>
+  </div>
+
+  <h4>Descargar tu documento</h4>
+  <p>El botón <span class="ui">Descargar .md</span> (o <kbd>Ctrl</kbd>+<kbd>S</kbd>) guarda tu texto como un archivo con extensión <code>.md</code>. El archivo toma el nombre de tu primer título; si no tienes título, se llama <code>documento.md</code>.</p>
+  <ul>
+    <li>Lo encontrarás en tu carpeta <strong>Descargas</strong>.</li>
+    <li>Es un archivo de texto común: puedes enviarlo por correo, subirlo a tu plataforma del curso o guardarlo en tu nube.</li>
+    <li>Puedes tener tantos archivos como quieras, uno por cada documento.</li>
+  </ul>
+
+  <h4>Abrir un documento guardado</h4>
+  <p>Para seguir trabajando en un archivo que descargaste, pulsa <span class="ui">Abrir archivo</span> (o <kbd>Ctrl</kbd>+<kbd>O</kbd>) y elígelo. También puedes arrastrar el archivo desde tu carpeta y soltarlo sobre el editor.</p>
+  <div class="nota aviso">
+    <b>Abrir un archivo reemplaza lo que tienes en el editor</b>
+    <p>Antes de abrirlo, el editor te pide confirmar. Si quieres conservar tu texto actual, descárgalo primero. Si te equivocaste, pulsa <kbd>Ctrl</kbd>+<kbd>Z</kbd> para recuperarlo.</p>
+  </div>
+
+  <h4>Copiar el Markdown</h4>
+  <p>El botón <span class="ui">Copiar Markdown</span> copia todo tu texto con sus signos de formato. Pégalo donde lo necesites:</p>
+  <ul>
+    <li>En un chat con IA, como instrucción ordenada.</li>
+    <li>En herramientas que entienden Markdown, como Notion, Obsidian o Moodle.</li>
+  </ul>
+
+  <h4>Copiar el texto ya formateado</h4>
+  <p>Si necesitas tu texto en Word o Google Docs con sus títulos, listas y negritas, selecciona el contenido en la <strong>vista previa</strong>, cópialo con <kbd>Ctrl</kbd>+<kbd>C</kbd> y pégalo allí. El formato se conserva.</p>
+</section>
+
+<!-- ===================== 6. Atajos ===================== -->
+<section id="atajos">
+  <p class="n">Sección 6</p>
+  <h2>Atajos de teclado</h2>
+  <p>Los atajos funcionan cuando el cursor está en la zona de escritura. No hace falta aprenderlos todos: empieza por los que más uses.</p>
+  <div class="tw"><table class="tabla">
+    <thead><tr><th>Acción</th><th>Windows</th><th>Mac</th></tr></thead>
+    <tbody>
+      <tr><td>Negrita</td><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td><kbd>Cmd</kbd>+<kbd>B</kbd></td></tr>
+      <tr><td>Cursiva</td><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td><kbd>Cmd</kbd>+<kbd>I</kbd></td></tr>
+      <tr><td>Tachado</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd></td><td><kbd>Opción</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd></td></tr>
+      <tr><td>Código en línea</td><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td><kbd>Cmd</kbd>+<kbd>E</kbd></td></tr>
+      <tr><td>Enlace</td><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td><kbd>Cmd</kbd>+<kbd>K</kbd></td></tr>
+      <tr><td>Volver a texto normal</td><td>Repite el atajo del título</td><td>Repite el atajo del título</td></tr>
+      <tr><td>Título 1, 2 o 3</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> a <kbd>3</kbd></td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> a <kbd>3</kbd></td></tr>
+      <tr><td>Lista numerada</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>7</kbd></td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>7</kbd></td></tr>
+      <tr><td>Lista de viñetas</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd></td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd></td></tr>
+      <tr><td>Lista de tareas</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd></td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd></td></tr>
+      <tr><td>Bloque de código</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd></td><td><kbd>Cmd</kbd>+<kbd>Opción</kbd>+<kbd>C</kbd></td></tr>
+      <tr><td>Descargar .md</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td><kbd>Cmd</kbd>+<kbd>S</kbd></td></tr>
+      <tr><td>Abrir archivo</td><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td><kbd>Cmd</kbd>+<kbd>O</kbd></td></tr>
+      <tr><td>Deshacer</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td><kbd>Cmd</kbd>+<kbd>Z</kbd></td></tr>
+      <tr><td>Rehacer</td><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Los números de los atajos funcionan tanto en la fila superior del teclado como en el teclado numérico. La tecla <kbd>Shift</kbd> es la de la flecha hacia arriba (⇧); en algunos teclados se llama <em>Mayús</em>.</p>
+</section>
+
+<!-- ===================== 7. Preguntas ===================== -->
+<section id="preguntas">
+  <p class="n">Sección 7</p>
+  <h2>Preguntas frecuentes</h2>
+
+  <details class="faq">
+    <summary>Pulsé Enter, pero en la vista previa el texto sigue en la misma línea</summary>
+    <div>
+      <p>Es normal: en Markdown, un solo <kbd>Enter</kbd> no crea una línea nueva; las dos líneas se unen en el mismo párrafo.</p>
+      <ul>
+        <li><strong>Para un párrafo nuevo,</strong> pulsa <kbd>Enter</kbd> dos veces (deja una línea en blanco).</li>
+        <li><strong>Para un salto de línea dentro del mismo párrafo,</strong> termina la línea con dos espacios o con una barra invertida <code>\</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="faq">
+    <summary>Escribí # y no se convirtió en título</summary>
+    <div><p>Después de <code>#</code> tiene que ir un espacio: <code># Mi título</code> sí funciona; <code>#Mi título</code> no. Si usas el menú de títulos, el editor pone el espacio por ti.</p></div>
+  </details>
+
+  <details class="faq">
+    <summary>Los asteriscos se ven tal cual y no hay negrita</summary>
+    <div><p>Revisa que no haya espacios justo dentro de los asteriscos: <code>**hola**</code> funciona, pero <code>** hola **</code> no. Para evitarlo, selecciona el texto y usa el botón de negrita.</p></div>
+  </details>
+
+  <details class="faq">
+    <summary>Quiero escribir un asterisco o un # sin que se convierta en formato</summary>
+    <div><p>Escribe una barra invertida <code>\</code> justo antes del signo. Por ejemplo, <code>\*</code> se ve como un asterisco normal y <code>\#</code> como un numeral.</p></div>
+  </details>
+
+  <details class="faq">
+    <summary>Mi tabla se ve desordenada en la zona de escritura</summary>
+    <div>
+      <p>No te preocupes: las barras no necesitan estar alineadas para que la tabla se vea bien en la vista previa. Lo que sí importa es:</p>
+      <ul>
+        <li>Que la segunda fila sea la de los guiones (<code>| --- | --- |</code>).</li>
+        <li>Que cada fila tenga la misma cantidad de celdas.</li>
+        <li>Que no haya líneas en blanco en medio de la tabla.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="faq">
+    <summary>Los números de mi lista no son correlativos</summary>
+    <div><p>La vista previa numera la lista en orden a partir del primer número, aunque en el texto haya números repetidos o saltados. Por ejemplo, <code>1.</code>, <code>1.</code>, <code>1.</code> se ve como 1, 2, 3.</p></div>
+  </details>
+
+  <details class="faq">
+    <summary>La vista previa dice “No se pudo cargar el intérprete de Markdown”</summary>
+    <div><p>El editor necesita internet para cargar algunas piezas. Revisa tu conexión y recarga la página. Tu texto no se pierde: queda guardado en el navegador.</p></div>
+  </details>
+
+  <details class="faq">
+    <summary>¿Dónde quedó mi texto?</summary>
+    <div><p>El borrador se guarda solo en el navegador y en la computadora donde lo escribiste. Si no lo ves, quizá abriste el editor en otro equipo, en otro navegador o en una ventana de incógnito. Si lo descargaste, búscalo en tu carpeta <strong>Descargas</strong> y ábrelo con <span class="ui">Abrir archivo</span>. Más detalles en <a href="#guardar">Guardar y compartir</a>.</p></div>
+  </details>
+
+  <details class="faq">
+    <summary>¿Puedo poner imágenes?</summary>
+    <div>
+      <p>El editor no tiene un botón para imágenes, pero puedes escribirlas en Markdown si la imagen está publicada en internet:</p>
+      <p><code>![Descripción de la imagen](https://dirección-de-la-imagen.png)</code></p>
+      <p>Es igual que un enlace, con un signo <code>!</code> delante. La descripción ayuda a las personas que usan lectores de pantalla.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ===================== 8. Chuleta ===================== -->
+<section id="chuleta">
+  <p class="n no-print">Sección 8</p>
+  <h2>Chuleta de Markdown</h2>
+  <p class="no-print">Un resumen para tener a mano. Puedes imprimir solo esta parte.</p>
+  <p class="no-print"><button class="btn" type="button" id="imprimir">Imprimir la chuleta</button></p>
+  <div class="tw"><table class="tabla">
+    <thead><tr><th>Quiero…</th><th>Escribo</th><th>Se ve</th></tr></thead>
+    <tbody>
+      <tr><td>Título principal</td><td><code># Título</code></td><td><strong style="font:700 20px/1.2 var(--title)">Título</strong></td></tr>
+      <tr><td>Subtítulo</td><td><code>## Subtítulo</code></td><td><strong style="font:600 17px/1.2 var(--title)">Subtítulo</strong></td></tr>
+      <tr><td>Párrafo nuevo</td><td>Dejar una línea en blanco</td><td>Un párrafo aparte</td></tr>
+      <tr><td>Negrita</td><td><code>**texto**</code></td><td><strong>texto</strong></td></tr>
+      <tr><td>Cursiva</td><td><code>_texto_</code></td><td><em>texto</em></td></tr>
+      <tr><td>Tachado</td><td><code>~~texto~~</code></td><td><s>texto</s></td></tr>
+      <tr><td>Código en línea</td><td><code>`texto`</code></td><td><code>texto</code></td></tr>
+      <tr><td>Enlace</td><td><code>[texto](https://…)</code></td><td><a href="#chuleta">texto</a></td></tr>
+      <tr><td>Lista numerada</td><td><pre>1. Uno
+2. Dos</pre></td><td>1. Uno<br>2. Dos</td></tr>
+      <tr><td>Lista de viñetas</td><td><pre>- Uno
+- Dos</pre></td><td>• Uno<br>• Dos</td></tr>
+      <tr><td>Lista de tareas</td><td><pre>- [ ] Pendiente
+- [x] Hecha</pre></td><td>☐ Pendiente<br>☑ Hecha</td></tr>
+      <tr><td>Tabla</td><td><pre>| A | B |
+| - | - |
+| 1 | 2 |</pre></td><td>Una tabla de dos columnas</td></tr>
+      <tr><td>Bloque de código</td><td><pre>```python
+print("Hola")
+```</pre></td><td>Código en un recuadro, con colores</td></tr>
+      <tr><td>Imagen</td><td><code>![descripción](https://…)</code></td><td>La imagen</td></tr>
+      <tr><td>Signo sin formato</td><td><code>\*</code></td><td>*</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</main>
+</div>
+
+<footer class="pie">
+  <svg viewBox="0 0 100 100" class="logo-iso" role="img" aria-label="IA para todos"><circle cx="50" cy="50" r="46" fill="var(--ink)"/><circle cx="50" cy="29" r="6.5" fill="var(--naranja)"/><rect x="45.5" y="41" width="9" height="32" rx="2" fill="var(--bg)"/></svg>
+  <span>IA para todos · Manual del editor Markdown</span>
+</footer>
+
+<script src="manual.js"></script>
+</body>
+</html>
