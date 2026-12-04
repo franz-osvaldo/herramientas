@@ -10,7 +10,7 @@ Herramientas web sencillas para docentes, con la marca personal "IA para todos" 
   - `marca.js`: modo claro/oscuro. Se carga en el `<head>` sin `defer`, para que la página no parpadee al cargar.
   - `manual.css` y `manual.js`: estructura común de los manuales (índice, ejemplos "Escribes → Ves", ilustración de la pantalla, preguntas frecuentes, impresión de la chuleta).
 - `markdown/`: editor Markdown (terminado).
-- `formato-gift/`: editor GIFT para Moodle (en desarrollo, ver su CLAUDE.md).
+- `formato-gift/`: editor GIFT para Moodle (terminado, ver su CLAUDE.md).
 
 Cada herramienta es una carpeta con `index.html`, `app.js`, `styles.css` y `manual.html`, y enlaza la marca con rutas relativas (`../marca/marca.css`).
 
