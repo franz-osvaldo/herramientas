@@ -1,4 +1,4 @@
-/* Manual del editor Markdown: índice adaptable e impresión */
+/* Manual de las herramientas IA para todos: índice adaptable e impresión (común a todos los manuales) */
 (function () {
   const toc = document.getElementById('toc');
   const ancho = matchMedia('(min-width: 961px)');
