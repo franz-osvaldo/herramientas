@@ -180,6 +180,9 @@ html[data-modo=oscuro] .out a{color:var(--naranja)}
 .multi .mk{border-radius:4px}
 .opt.ok .mk{background:var(--hl-ok);border-color:var(--hl-ok);color:var(--bg)}
 .mk svg{width:14px;height:14px}
+.nomk .mk{visibility:hidden}
+.opts+.lbl{margin-top:12px}
+.wild{margin:2px 0 0;font-size:14px;color:var(--soft)}
 .opt-t>:last-child{margin-bottom:0}
 .opt-m{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
 .tag{font:500 12px/1 var(--title);padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}

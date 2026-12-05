@@ -464,8 +464,26 @@ function tag(frac) {
   return '<span class="tag">Incorrecta</span>';
 }
 
-function optList(items, multi) {
-  return '<ul class="opts' + (multi ? ' multi' : '') + '">' + items.map(it =>
+/* Texto de una respuesta corta: el * de Moodle vale por cualquier texto */
+function shortText(raw, f) {
+  const t = unesc(raw).trim();
+  if (t === '*') return '<em>Cualquier otra respuesta</em>';
+  const html = fmt(raw, f);
+  return /(^|[^\\])\*/.test(raw) ? html + '<p class="wild">El <code>*</code> reemplaza cualquier texto.</p>' : html;
+}
+
+/* Respuesta corta y numérica: el estudiante escribe, así que no hay casillas para marcar */
+function typedList(q) {
+  const f = q.format;
+  const item = a => ({ ok: a.frac > 0, html: q.type === 'num' ? esc(numText(a.num) || unesc(a.text).trim() || '(vacía)') : shortText(a.text, f), tag: tag(a.frac), fb: fbHtml('Retroalimentación:', a.fb, f) });
+  const good = q.answers.filter(a => a.frac > 0), rest = q.answers.filter(a => !(a.frac > 0));
+  return '<div class="fake" aria-hidden="true">Respuesta del estudiante</div>' +
+    (good.length ? '<p class="lbl">' + (good.length > 1 ? 'Respuestas aceptadas' : 'Respuesta aceptada') + '</p>' + optList(good.map(item), false) : '') +
+    (rest.length ? '<p class="lbl">Otras respuestas</p>' + optList(rest.map(item), false, true) : '');
+}
+
+function optList(items, multi, noMark) {
+  return '<ul class="opts' + (multi ? ' multi' : '') + (noMark ? ' nomk' : '') + '">' + items.map(it =>
     '<li class="opt' + (it.ok ? ' ok' : '') + '"><span class="mk" aria-hidden="true">' + (it.ok ? ICON.ok : '') + '</span>' +
     '<div><div class="opt-t">' + it.html + '</div><div class="opt-m">' + it.tag + '</div>' + (it.fb || '') + '</div></li>'
   ).join('') + '</ul>';
@@ -490,9 +508,7 @@ function bodyHtml(q) {
       ], false) + fbHtml('Si responde bien:', q.fbRight, f) + fbHtml('Si responde mal:', q.fbWrong, f);
     case 'short':
     case 'num':
-      return '<div class="fake" aria-hidden="true">Respuesta del estudiante</div>' +
-        '<p class="lbl">' + (q.answers.length > 1 ? 'Respuestas aceptadas' : 'Respuesta aceptada') + '</p>' +
-        optList(q.answers.map(a => ({ ok: a.frac > 0, html: q.type === 'num' ? esc(numText(a.num) || unesc(a.text).trim() || '(vacía)') : fmt(a.text, f), tag: tag(a.frac), fb: fbHtml('Retroalimentación:', a.fb, f) })), false);
+      return typedList(q);
     case 'match': {
       const pairs = q.answers.filter(a => unesc(a.left).trim());
       const extra = q.answers.filter(a => !unesc(a.left).trim());
