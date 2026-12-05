@@ -11,6 +11,7 @@ Herramientas web sencillas para docentes, con la marca personal "IA para todos" 
   - `manual.css` y `manual.js`: estructura común de los manuales (índice, ejemplos "Escribes → Ves", ilustración de la pantalla, preguntas frecuentes, impresión de la chuleta).
 - `markdown/`: editor Markdown (terminado).
 - `formato-gift/`: editor GIFT para Moodle (terminado, ver su CLAUDE.md).
+- `prompt-gift/`: generador de prompts para pedir a una IA preguntas GIFT de opción múltiple (ver su CLAUDE.md). Además de los cuatro archivos de siempre, tiene `prompt.js` con el texto del prompt.
 
 Cada herramienta es una carpeta con `index.html`, `app.js`, `styles.css` y `manual.html`, y enlaza la marca con rutas relativas (`../marca/marca.css`).
 
