@@ -7,6 +7,7 @@ const copyBtn = document.getElementById('copy');
 const dlBtn = document.getElementById('download');
 const posEl = document.getElementById('pos');
 const gutterIn = document.getElementById('gutterIn');
+const hlIn = document.getElementById('hlIn');
 const msgEl = document.getElementById('msg');
 const liveEl = document.getElementById('live');
 const issuesEl = document.getElementById('issues');
@@ -65,12 +66,15 @@ const okGrade = w => GRADES.some(g => Math.abs(Math.abs(w) - g) < 0.001);
    Las líneas en blanco separan; las de comentario (//) se ignoran. */
 function chunks(v) {
   const res = [];
-  let cur = null;
+  let cur = null, o = 0;
   v.split('\n').forEach((text, i) => {
+    const lo = o;
+    o += text.length + 1;
     if (!text.trim()) { cur = null; return; }
     if (/^\s*\/\//.test(text)) return;
     if (!cur) { cur = { lines: [] }; res.push(cur); }
-    cur.lines.push({ n: i + 1, text });
+    /* o: dónde empieza la línea en el texto completo (para subrayar el error en su lugar) */
+    cur.lines.push({ n: i + 1, text, o: lo });
   });
   return res;
 }
@@ -98,7 +102,26 @@ function parseChunk(ch) {
   };
   const first = ch.lines[0].n;
   const q = { kind: 'q', line: first, issues: [], format: 'moodle', title: null, raw: text };
-  const add = (line, msg, nivel) => q.issues.push({ line, msg, nivel: nivel || 'error' });
+  /* Posición en el texto completo de una posición de esta pregunta */
+  const glob = off => {
+    let k = 0;
+    while (k + 1 < offs.length && offs[k + 1] <= off) k++;
+    return ch.lines[k].o + off - offs[k];
+  };
+  /* Cada aviso puede llevar el tramo [inicio, fin) de esta pregunta donde está el problema,
+     para subrayarlo en el editor. Si no se indica, se usa el tramo de contexto (la respuesta
+     que se está revisando), y si tampoco hay, el aviso solo marca la línea. */
+  let ctx = null;
+  const spanOf = r => {
+    if (!r) return null;
+    let [a, b] = r;
+    while (b > a && /\s/.test(text[b - 1])) b--;
+    while (a < b && /\s/.test(text[a])) a++;
+    return b > a ? [glob(a), glob(b - 1) + 1] : null;
+  };
+  const add = (line, msg, nivel, span) => q.issues.push({ line, msg, nivel: nivel || 'error', span: spanOf(span || ctx) });
+  add.ctx = r => { ctx = r; };
+  const lineSpan = k => [offs[k], offs[k] + ch.lines[k].text.length];
   const broken = () => { q.type = 'rota'; return q; };
 
   /* Categoría */
@@ -106,17 +129,17 @@ function parseChunk(ch) {
   const cm = t0.match(/^\$category:/i);
   if (cm) {
     const cat = { kind: 'cat', line: first, issues: [], path: ch.lines[0].text.replace(/^\s*\$category:\s*/i, '').trim() };
-    const addc = (line, msg) => cat.issues.push({ line, msg, nivel: 'error' });
-    if (cm[0] !== '$CATEGORY:') addc(first, 'Escribe `$CATEGORY:` en mayúsculas; si no, Moodle no lo reconoce como categoría.');
-    if (!cat.path) addc(first, 'Falta el nombre de la categoría después de `$CATEGORY:`. Por ejemplo: `$CATEGORY: Mi curso/Unidad 1`');
-    if (ch.lines.length > 1) addc(ch.lines[1].n, 'Deja una línea en blanco después de la categoría. Si no, Moodle toma esta línea como parte de la categoría.');
+    const addc = (line, msg, k) => cat.issues.push({ line, msg, nivel: 'error', span: spanOf(lineSpan(k)) });
+    if (cm[0] !== '$CATEGORY:') addc(first, 'Escribe `$CATEGORY:` en mayúsculas; si no, Moodle no lo reconoce como categoría.', 0);
+    if (!cat.path) addc(first, 'Falta el nombre de la categoría después de `$CATEGORY:`. Por ejemplo: `$CATEGORY: Mi curso/Unidad 1`', 0);
+    if (ch.lines.length > 1) addc(ch.lines[1].n, 'Deja una línea en blanco después de la categoría. Si no, Moodle toma esta línea como parte de la categoría.', 1);
     return cat;
   }
 
   /* Una línea que empieza con :: a mitad de la pregunta: son dos preguntas pegadas */
   for (let k = 1; k < ch.lines.length; k++) {
     if (/^\s*::/.test(ch.lines[k].text)) {
-      add(ch.lines[k].n, 'Parece que en esta línea empieza otra pregunta. Deja una línea en blanco antes de ella: cada pregunta va separada de la siguiente por una línea en blanco.');
+      add(ch.lines[k].n, 'Parece que en esta línea empieza otra pregunta. Deja una línea en blanco antes de ella: cada pregunta va separada de la siguiente por una línea en blanco.', 0, lineSpan(k));
       return broken();
     }
   }
@@ -126,7 +149,7 @@ function parseChunk(ch) {
   if (text.startsWith('::', pos)) {
     const close = findUn(text, '::', pos + 2);
     if (close === -1) {
-      add(first, 'Falta cerrar el título: escribe `::` después del nombre de la pregunta. Por ejemplo: `::Mi título::¿Pregunta?{…}`');
+      add(first, 'Falta cerrar el título: escribe `::` después del nombre de la pregunta. Por ejemplo: `::Mi título::¿Pregunta?{…}`', 0, [pos, pos + 2]);
       return broken();
     }
     q.title = text.slice(pos + 2, close);
@@ -141,7 +164,7 @@ function parseChunk(ch) {
   const ob = findUn(text, '{', pos);
   const stray = findUn(text, '}', pos);
   if (stray !== -1 && (ob === -1 || stray < ob)) {
-    add(lineOf(stray), 'Hay una llave `}` de cierre sin su `{` de apertura. Si la llave es parte del texto, escríbela `\\}`. Recuerda que dentro de las llaves no puede haber líneas en blanco.');
+    add(lineOf(stray), 'Hay una llave `}` de cierre sin su `{` de apertura. Si la llave es parte del texto, escríbela `\\}`. Recuerda que dentro de las llaves no puede haber líneas en blanco.', 0, [stray, stray + 1]);
     return broken();
   }
   if (ob === -1) {
@@ -154,11 +177,11 @@ function parseChunk(ch) {
   const cb = findUn(text, '}', ob + 1);
   const inner = findUn(text, '{', ob + 1);
   if (inner !== -1 && (cb === -1 || inner < cb)) {
-    add(lineOf(inner), 'Se abrió otra llave `{` antes de cerrar la de la línea ' + lineOf(ob) + '. Cierra la primera con `}` o, si la llave es parte del texto, escríbela `\\{`.');
+    add(lineOf(inner), 'Se abrió otra llave `{` antes de cerrar la de la línea ' + lineOf(ob) + '. Cierra la primera con `}` o, si la llave es parte del texto, escríbela `\\{`.', 0, [inner, inner + 1]);
     return broken();
   }
   if (cb === -1) {
-    add(first, 'Falta cerrar la llave `}` de la pregunta que empieza en la línea ' + first + '. Recuerda que dentro de las llaves no puede haber líneas en blanco.');
+    add(first, 'Falta cerrar la llave `}` de la pregunta que empieza en la línea ' + first + '. Recuerda que dentro de las llaves no puede haber líneas en blanco.', 0, [ob, ob + 1]);
     return broken();
   }
   const ob2 = findUn(text, '{', cb + 1);
@@ -166,26 +189,28 @@ function parseChunk(ch) {
     const nl = text.indexOf('\n', cb);
     if (nl !== -1 && nl < ob2) {
       const start = nl + 1 + (text.slice(nl + 1).length - text.slice(nl + 1).trimStart().length);
-      add(lineOf(start), 'Parece que en esta línea empieza otra pregunta. Deja una línea en blanco antes de ella: cada pregunta va separada de la siguiente por una línea en blanco.');
+      const nl2 = text.indexOf('\n', start);
+      add(lineOf(start), 'Parece que en esta línea empieza otra pregunta. Deja una línea en blanco antes de ella: cada pregunta va separada de la siguiente por una línea en blanco.', 0, [start, nl2 === -1 ? text.length : nl2]);
     } else {
-      add(lineOf(ob2), 'Esta pregunta tiene dos bloques de respuestas `{…}` y GIFT admite uno solo. Si son dos preguntas, sepáralas con una línea en blanco.');
+      add(lineOf(ob2), 'Esta pregunta tiene dos bloques de respuestas `{…}` y GIFT admite uno solo. Si son dos preguntas, sepáralas con una línea en blanco.', 0, [ob2, ob2 + 1]);
     }
     return broken();
   }
   const cb2 = findUn(text, '}', cb + 1);
   if (cb2 !== -1) {
-    add(lineOf(cb2), 'Hay una llave `}` de más. Si es parte del texto, escríbela `\\}`.');
+    add(lineOf(cb2), 'Hay una llave `}` de más. Si es parte del texto, escríbela `\\}`.', 0, [cb2, cb2 + 1]);
     return broken();
   }
 
   q.before = text.slice(pos, ob);
   q.after = text.slice(cb + 1);
   q.missing = !!unesc(q.after).trim();
-  if (!unesc(q.before).trim() && !q.missing) add(first, 'Falta el enunciado: escribe la pregunta antes de la llave `{`.');
+  if (!unesc(q.before).trim() && !q.missing) add(first, 'Falta el enunciado: escribe la pregunta antes de la llave `{`.', 0, [ob, ob + 1]);
   parseAnswers(q, text.slice(ob + 1, cb), ob + 1, lineOf, add);
+  add.ctx(null);
   if (q.type === 'rota') return q;
   if (q.missing && ['essay', 'match', 'num'].includes(q.type)) {
-    add(first, 'Hay texto después de la llave `}`, así que Moodle la trata como pregunta de palabra faltante, y ese formato no admite respuestas de tipo ' + TYPE[q.type].toLowerCase() + '. Pon el bloque `{…}` al final de la pregunta.');
+    add(first, 'Hay texto después de la llave `}`, así que Moodle la trata como pregunta de palabra faltante, y ese formato no admite respuestas de tipo ' + TYPE[q.type].toLowerCase() + '. Pon el bloque `{…}` al final de la pregunta.', 0, [cb + 1, text.length]);
   }
   return q;
 }
@@ -246,18 +271,22 @@ function parseAnswers(q, body, base, lineOf, add) {
     const nb = b.slice(lead + 1);
     const nbOff = lead + 1;
     const tl = findUn(nb, '~');
-    if (tl !== -1) add(at(nbOff + tl), 'En las preguntas numéricas no se usa `~`. Cada respuesta empieza con `=`, por ejemplo: `{#=3.14:0.01 =%50%3}`');
+    if (tl !== -1) add(at(nbOff + tl), 'En las preguntas numéricas no se usa `~`. Cada respuesta empieza con `=`, por ejemplo: `{#=3.14:0.01 =%50%3}`', 0, [base + nbOff + tl, base + nbOff + tl + 1]);
     let list;
     if (findUn(nb, '=') !== -1) {
       const starts = [];
       for (let i = 0; i < nb.length; i++) if (nb[i] === '=' && !isEsc(nb, i)) starts.push(i);
       const pre = nb.slice(0, starts[0]).trim();
-      if (pre) add(at(nbOff), 'Antes de la primera respuesta hay texto suelto («' + short(pre) + '»). Si la pregunta tiene varias respuestas numéricas, cada una empieza con `=`.');
-      list = starts.map((s, k) => ({ raw: nb.slice(s + 1, k + 1 < starts.length ? starts[k + 1] : nb.length), line: at(nbOff + s), multi: true }));
+      if (pre) add(at(nbOff), 'Antes de la primera respuesta hay texto suelto («' + short(pre) + '»). Si la pregunta tiene varias respuestas numéricas, cada una empieza con `=`.', 0, [base + nbOff, base + nbOff + starts[0]]);
+      list = starts.map((s, k) => {
+        const e = k + 1 < starts.length ? starts[k + 1] : nb.length;
+        return { raw: nb.slice(s + 1, e), line: at(nbOff + s), multi: true, range: [base + nbOff + s, base + nbOff + e] };
+      });
     } else {
-      list = [{ raw: nb, line: at(nbOff), multi: false }];
+      list = [{ raw: nb, line: at(nbOff), multi: false, range: [base + nbOff, base + nbOff + nb.length] }];
     }
     q.answers = list.map(x => {
+      add.ctx(x.range);
       const w = x.multi ? takeWeight(x.raw, x.line, add) : { weight: null, rest: x.raw };
       const parts = splitUn(w.rest, '#');
       const num = parseNum(unesc(parts[0]));
@@ -272,6 +301,7 @@ function parseAnswers(q, body, base, lineOf, add) {
   const v0 = tf[0].trim();
   if (/^(T|TRUE|F|FALSE)$/i.test(v0)) {
     q.type = 'tf';
+    add.ctx([base + lead, base + lead + v0.length]);
     if (!/^(T|TRUE|F|FALSE)$/.test(v0)) add(at(lead), 'Escribe `' + v0.toUpperCase() + '` en mayúsculas: Moodle solo reconoce T, TRUE, F o FALSE.');
     q.value = /^t/i.test(v0);
     q.fbWrong = tf.length > 1 ? tf[1] : null;
@@ -280,7 +310,8 @@ function parseAnswers(q, body, base, lineOf, add) {
     return;
   }
   if (/^(V|VERDADERO|VERDAD|CIERTO|FALSO)$/i.test(v0)) {
-    add(at(lead), 'En GIFT, verdadero se escribe `T` (o `TRUE`) y falso `F` (o `FALSE`). Por ejemplo: `{T}`');
+    add.ctx([base + lead, base + lead + v0.length]);
+    add(at(lead),'En GIFT, verdadero se escribe `T` (o `TRUE`) y falso `F` (o `FALSE`). Por ejemplo: `{T}`');
     q.type = 'rota';
     return;
   }
@@ -289,25 +320,39 @@ function parseAnswers(q, body, base, lineOf, add) {
   const starts = [];
   for (let i = 0; i < b.length; i++) if ((b[i] === '=' || b[i] === '~') && !isEsc(b, i)) starts.push(i);
   if (!starts.length) {
-    add(at(lead), 'No se entienden las respuestas de esta pregunta. Empieza cada opción con `=` (correcta) o `~` (incorrecta), o escribe `T` o `F` para verdadero o falso.');
+    add(at(lead), 'No se entienden las respuestas de esta pregunta. Empieza cada opción con `=` (correcta) o `~` (incorrecta), o escribe `T` o `F` para verdadero o falso.', 0, [base, base + b.length]);
     q.type = 'rota';
     return;
   }
   const pre = b.slice(0, starts[0]).trim();
-  if (pre) add(at(lead), 'Antes de la primera respuesta hay texto suelto («' + short(pre) + '»). Cada respuesta debe empezar con `=` (correcta) o `~` (incorrecta).');
+  if (pre) add(at(lead), 'Antes de la primera respuesta hay texto suelto («' + short(pre) + '»). Cada respuesta debe empezar con `=` (correcta) o `~` (incorrecta).', 0, [base, base + starts[0]]);
 
+  /* ¿Las respuestas van una por línea? (si van todas seguidas en una línea, `=A#bien ~B#mal` es normal) */
+  const perLine = starts.some((s, k) => k > 0 && b.slice(starts[k - 1], s).includes('\n'));
   const ans = starts.map((s, k) => {
     const raw = b.slice(s + 1, k + 1 < starts.length ? starts[k + 1] : b.length);
     const line = at(s);
     const mark = b[s];
-    if (s > 0 && /\S/.test(b[s - 1])) {
-      add(line, 'Hay un `' + mark + '` pegado al texto anterior. Si es parte de la respuesta, escríbelo `\\' + mark + '`; si empieza otra respuesta, deja un espacio antes.', 'aviso');
-    }
+    const range = [base + s, base + s + 1 + raw.length];
+    add.ctx(range);
     const w = takeWeight(raw, line, add);
     const parts = splitUn(w.rest, '#');
+    /* Respuestas una por línea y un ~ o = en la misma línea, después del # de la respuesta anterior:
+       Moodle no lo deja en la retroalimentación, sino que empieza ahí otra respuesta */
+    const prev = k > 0 ? b.slice(starts[k - 1] + 1, s) : '';
+    let h = -1;
+    for (let i = 0; i < prev.length; i++) if (prev[i] === '#' && !isEsc(prev, i)) h = i;
+    if (perLine && h !== -1 && !prev.slice(h).includes('\n')) {
+      const nueva = short(unesc(parts[0])) || '(vacía)';
+      add(line, 'Después de la retroalimentación hay un `' + mark + '` que Moodle tomará como el inicio de otra respuesta' +
+        (mark === '=' ? ' correcta' : '') + ' («' + nueva + '»). Si es parte de la retroalimentación, escríbelo `\\' + mark + '`.', 'aviso');
+    } else if (s > 0 && /\S/.test(b[s - 1])) {
+      add(line, 'Hay un `' + mark + '` pegado al texto anterior. Si es parte de la respuesta, escríbelo `\\' + mark + '`; si empieza otra respuesta, deja un espacio antes.', 'aviso', [base + s, base + s + 1]);
+    }
     if (parts.length > 2) add(line, 'Esta respuesta tiene más de un `#`. Todo lo que va después del primero es retroalimentación. Si el `#` es parte del texto, escríbelo `\\#`.', 'aviso');
-    return { mark, weight: w.weight, badWeight: !!w.bad, text: parts[0], fb: parts.length > 1 ? parts.slice(1).join('#') : null, line };
+    return { mark, weight: w.weight, badWeight: !!w.bad, text: parts[0], fb: parts.length > 1 ? parts.slice(1).join('#') : null, line, range };
   });
+  add.ctx(null);
   q.answers = ans;
 
   /* Emparejamiento: =pregunta -> respuesta */
@@ -315,6 +360,7 @@ function parseAnswers(q, body, base, lineOf, add) {
   if (ans.some(a => findUn(a.text, '->') !== -1 || ARROW_BAD.test(a.text))) {
     q.type = 'match';
     ans.forEach(a => {
+      add.ctx(a.range);
       if (a.mark === '~') add(a.line, 'En el emparejamiento cada par empieza con `=`. Cambia el `~` por `=`.');
       const k = findUn(a.text, '->');
       if (k === -1) {
@@ -329,13 +375,14 @@ function parseAnswers(q, body, base, lineOf, add) {
       }
       if (a.weight !== null || a.fb !== null) add(a.line, 'En el emparejamiento no se usan porcentajes ni retroalimentación por par; Moodle los ignorará.', 'aviso');
     });
+    add.ctx(null);
     const pairs = ans.filter(a => unesc(a.left).trim());
     if (pairs.length < 3) add(q.line, 'El emparejamiento necesita al menos 3 pares y esta pregunta tiene ' + pairs.length + '. Agrega otro par como `=Pregunta -> Respuesta`.');
     return;
   }
 
   ans.forEach(a => {
-    if (!unesc(a.text).trim()) add(a.line, 'La respuesta que empieza con `' + a.mark + '` está vacía. Escribe su texto o borra el `' + a.mark + '`.');
+    if (!unesc(a.text).trim()) add(a.line, 'La respuesta que empieza con `' + a.mark + '` está vacía. Escribe su texto o borra el `' + a.mark + '`.', 0, a.range);
   });
   const eq = ans.filter(a => a.mark === '='), tl = ans.filter(a => a.mark === '~');
 
@@ -347,7 +394,7 @@ function parseAnswers(q, body, base, lineOf, add) {
     /* Un = y varios ~ : opción múltiple */
     q.type = 'mc';
     ans.forEach(a => { a.frac = a.weight !== null ? a.weight : a.mark === '=' ? 100 : 0; });
-    if (eq.length > 1) add(eq[1].line, 'Esta pregunta tiene más de una respuesta correcta (`=`). El estudiante solo podrá elegir una, y cualquiera de ellas contará como correcta. Si quieres que marque varias, usa `~%50%` en cada respuesta correcta.', 'aviso');
+    if (eq.length > 1) add(eq[1].line, 'Esta pregunta tiene más de una respuesta correcta (`=`). El estudiante solo podrá elegir una, y cualquiera de ellas contará como correcta. Si quieres que marque varias, usa `~%50%` en cada respuesta correcta.', 'aviso', eq[1].range);
   } else {
     /* Solo ~ con porcentajes: varias respuestas correctas */
     ans.forEach(a => { a.frac = a.weight === null ? 0 : a.weight; });
@@ -504,6 +551,7 @@ function render() {
     return;
   }
   const res = parseGift(v);
+  issueMarks = { v, list: res.issues };
   let n = 0;
   const html = res.items.map(it => itemHtml(it, it.kind === 'q' && it.type !== 'desc' ? ++n : n)).join('');
   out.innerHTML = html || '<p class="empty">Solo hay comentarios (líneas que empiezan con //). Escribe una pregunta para verla aquí.</p>';
@@ -551,10 +599,23 @@ function renderIssues(res) {
   drawGutter();
 }
 
-let frame = 0;
+/* Con pocas preguntas, la vista previa se actualiza en el siguiente fotograma. Si tardó en
+   dibujarse (archivos con cientos de preguntas), espera a que el docente deje de escribir un
+   momento, para que las teclas no vayan a tirones */
+let frame = 0, waitT = 0, slow = false;
+function timedRender() {
+  const t = performance.now();
+  render();
+  slow = performance.now() - t > 30;
+}
 function schedule() {
+  if (slow) {
+    clearTimeout(waitT);
+    waitT = setTimeout(timedRender, 300);
+    return;
+  }
   if (frame) return;
-  frame = requestAnimationFrame(() => { frame = 0; render(); });
+  frame = requestAnimationFrame(() => { frame = 0; timedRender(); });
 }
 
 issuesBtn.addEventListener('click', () => {
@@ -608,31 +669,302 @@ function scrollToPos(p) {
   src.scrollTop = Math.max(0, top - src.clientHeight / 3);
 }
 
-/* ---------- Números de línea ----------
-   Cada número ocupa la misma altura que su línea en el editor (una línea larga se parte en
-   varias filas). Las alturas se miden en una copia oculta con el mismo ancho y la misma letra. */
-let curLine = 1;
-function drawGutter() {
-  const lines = src.value.split('\n');
-  const m = mirror();
-  m.style.paddingTop = m.style.paddingBottom = '0';
-  lines.forEach(l => {
-    const d = document.createElement('div');
-    d.textContent = l || '​';
-    m.appendChild(d);
+/* ---------- Resaltado de sintaxis ----------
+   Colorea el texto como lo leería Moodle (no como quizá lo pensó el docente): por ejemplo, un
+   ~ sin escapar dentro de una retroalimentación sale con el color de una respuesta nueva.
+   hlClasses da una clase por carácter y los grupos de líneas de cada pregunta (para la franja
+   que las rodea); paintHL arma un <div> por línea con esas clases. */
+function hlClasses(v) {
+  const n = v.length;
+  const cls = new Array(n).fill('');
+  const mark = (a, b, c) => { for (let i = Math.max(0, a); i < Math.min(b, n); i++) cls[i] = c; };
+
+  /* Las mismas preguntas que ve el analizador: grupos de líneas separados por líneas en blanco */
+  const groups = [];
+  let off = 0, cur = null;
+  v.split('\n').forEach((t, li) => {
+    const s = off;
+    off += t.length + 1;
+    if (!t.trim()) { cur = null; return; }
+    if (/^\s*\/\//.test(t)) { mark(s, s + t.length, 'c'); return; }
+    if (!cur) { cur = { a: s, la: li }; groups.push(cur); }
+    cur.b = s + t.length;
+    cur.lb = li;
   });
-  document.body.appendChild(m);
-  const hs = Array.from(m.children, d => d.getBoundingClientRect().height);
-  m.remove();
-  const lvl = {};
-  lastRes.issues.forEach(i => { if (lvl[i.line] !== 'e') lvl[i.line] = i.nivel === 'error' ? 'e' : 'w'; });
-  gutterIn.innerHTML = hs.map((h, i) => {
-    const c = [lvl[i + 1], i + 1 === curLine ? 'cur' : ''].filter(Boolean).join(' ');
-    return '<span' + (c ? ' class="' + c + '"' : '') + ' style="height:' + h + 'px">' + (i + 1) + '</span>';
-  }).join('');
+  /* Dentro de una pregunta, los comentarios se cambian por espacios para no confundir al lector */
+  groups.forEach(g => {
+    let t = '';
+    for (let i = g.a; i < g.b; i++) t += cls[i] === 'c' ? ' ' : v[i];
+    g.cat = hlChunk(t, (a, b, c) => mark(g.a + a, g.a + b, c));
+  });
+
+  /* Escapes (\~ \= \# \{ \} \: \n \\), salvo en los comentarios */
+  for (let i = 0; i < n - 1; i++) {
+    if (v[i] === '\\' && cls[i] !== 'c' && (SPECIAL.includes(v[i + 1]) || v[i + 1] === 'n' || v[i + 1] === '\\')) {
+      mark(i, i + 2, 'esc');
+      i++;
+    }
+  }
+  return { cls, groups };
+}
+
+/* Llaves sin escapar entre a y b (en el texto, Moodle también las lee como llaves) */
+function hlBraces(t, a, b, M) {
+  for (let i = a; i < b; i++) if ((t[i] === '{' || t[i] === '}') && !isEsc(t, i)) M(i, i + 1, 'br');
+}
+
+function hlChunk(t, M) {
+  const lead = t.length - t.trimStart().length;
+  if (/^\$category:/i.test(t.slice(lead))) {
+    const e = t.indexOf('\n');
+    M(lead, e === -1 ? t.length : e, 'cat');
+    return true;
+  }
+  let pos = lead;
+  if (t.startsWith('::', pos)) {
+    M(pos, pos + 2, 'pu');
+    const close = findUn(t, '::', pos + 2);
+    if (close === -1) return;
+    M(pos + 2, close, 'ti');
+    M(close, close + 2, 'pu');
+    pos = close + 2;
+  }
+  const fm = t.slice(pos).match(/^\s*\[(moodle|html|plain|markdown)\]/i);
+  if (fm) {
+    M(pos + fm[0].indexOf('['), pos + fm[0].length, 'fmt');
+    pos += fm[0].length;
+  }
+  const ob = findUn(t, '{', pos);
+  if (ob === -1) { hlBraces(t, pos, t.length, M); return; }
+  hlBraces(t, pos, ob, M);
+  M(ob, ob + 1, 'br');
+  const cb = findUn(t, '}', ob + 1);
+  /* Sin llave de cierre (por ejemplo, mientras se escribe) se colorea hasta el final */
+  hlBody(t.slice(ob + 1, cb === -1 ? t.length : cb), ob + 1, M);
+  if (cb !== -1) {
+    M(cb, cb + 1, 'br');
+    hlBraces(t, cb + 1, t.length, M);
+  }
+}
+
+/* Retroalimentación: desde el # hasta el final del tramo */
+function hlFb(b, from, to, o, M) {
+  const h = findUn(b, '#', from);
+  if (h === -1 || h >= to) return to;
+  M(o + h, o + h + 1, 'pu');
+  M(o + h + 1, o + to, 'fb');
+  return h;
+}
+
+function hlBody(b, o, M) {
+  let end = b.length;
+  const g = findUn(b, '####');
+  if (g !== -1) {
+    M(o + g, o + g + 4, 'pu');
+    M(o + g + 4, o + b.length, 'gfb');
+    end = g;
+  }
+  const body = b.slice(0, end);
+  const lead = body.length - body.trimStart().length;
+  const unesc0 = (ch, from) => {
+    const r = [];
+    for (let i = from; i < body.length; i++) if (ch.includes(body[i]) && !isEsc(body, i)) r.push(i);
+    return r;
+  };
+
+  /* Numérica: {#3.14:0.01}, {#1..5} o {#=3.14 =%50%3} */
+  if (body[lead] === '#') {
+    M(o + lead, o + lead + 1, 'num');
+    const starts = unesc0('=', lead + 1);
+    const segs = starts.length ? starts.map((s, k) => [s, k + 1 < starts.length ? starts[k + 1] : body.length])
+      : [[lead, body.length]];
+    segs.forEach(([s, e]) => {
+      let p = s + 1;
+      if (body[s] === '=') {
+        M(o + s, o + s + 1, 'ok');
+        const wm = body.slice(p, e).match(/^\s*%[^%\n]*%/);
+        if (wm) { M(o + p, o + p + wm[0].length, 'w'); p += wm[0].length; }
+      }
+      const te = hlFb(body, p, e, o, M);
+      M(o + p, o + te, 'okt');
+      for (let i = p; i < te; i++) {
+        if (body[i] === ':' && !isEsc(body, i)) M(o + i, o + i + 1, 'num');
+        if (body[i] === '.' && body[i + 1] === '.') { M(o + i, o + i + 2, 'num'); i++; }
+      }
+    });
+    return;
+  }
+
+  /* Verdadero o falso: {T}, {FALSE#retro#retro} */
+  const kw = body.slice(lead).match(/^(TRUE|FALSE|T|F)\s*(?=#|$)/i);
+  if (kw) {
+    M(o + lead, o + lead + kw[1].length, 'kw');
+    unesc0('#', lead).forEach((h, k, arr) => {
+      M(o + h, o + h + 1, 'pu');
+      M(o + h + 1, o + (k + 1 < arr.length ? arr[k + 1] : body.length), 'fb');
+    });
+    return;
+  }
+
+  /* Respuestas: cada = o ~ sin escapar empieza una */
+  const starts = unesc0('=~', 0);
+  starts.forEach((s, k) => {
+    const e = k + 1 < starts.length ? starts[k + 1] : body.length;
+    M(o + s, o + s + 1, body[s] === '=' ? 'ok' : 'no');
+    let p = s + 1;
+    const wm = body.slice(p, e).match(/^\s*%([^%\n]*)%/);
+    if (wm) { M(o + p, o + p + wm[0].length, 'w'); p += wm[0].length; }
+    const te = hlFb(body, p, e, o, M);
+    /* El texto de la respuesta: verde si cuenta como correcta (= o un porcentaje positivo),
+       naranja si es incorrecta. En el emparejamiento, solo la respuesta que va tras -> */
+    const good = wm ? parseFloat(wm[1]) > 0 : body[s] === '=';
+    const ar = findUn(body, '->', p);
+    if (ar !== -1 && ar + 2 <= te) {
+      M(o + ar, o + ar + 2, 'pu');
+      M(o + ar + 2, o + te, 'okt');
+    } else {
+      M(o + p, o + te, good ? 'okt' : 'not');
+    }
+  });
+}
+
+/* Solo se reemplazan las líneas que cambiaron: rehacer todas en cada tecla obligaría al
+   navegador a volver a medir el texto entero, y con cientos de preguntas se notaría al escribir */
+let hlCache = { v: null }, paintedLines = [], hlCurEl = null;
+/* Errores del último análisis, con su tramo exacto (solo valen si el texto no cambió desde entonces) */
+let issueMarks = { v: null, list: [] };
+
+/* Llave junto al cursor y su pareja. En GIFT no hay llaves dentro de llaves: la pareja de { es
+   la siguiente } de la misma pregunta, y si antes aparece otra {, la primera quedó sin cerrar */
+function braceMarks(v, groups, cls) {
+  if (document.activeElement !== src || src.selectionStart !== src.selectionEnd) return null;
+  const c = src.selectionStart;
+  const isB = i => i >= 0 && i < v.length && (v[i] === '{' || v[i] === '}') && !isEsc(v, i) && cls[i] !== 'c';
+  const p = isB(c) ? c : isB(c - 1) ? c - 1 : -1;
+  if (p === -1) return null;
+  const g = groups.find(x => x.a <= p && p < x.b);
+  if (!g) return null;
+  let q = -1;
+  if (v[p] === '{') {
+    for (let i = p + 1; i < g.b; i++) if (isB(i)) { if (v[i] === '}') q = i; break; }
+  } else {
+    for (let i = p - 1; i >= g.a; i--) if (isB(i)) { if (v[i] === '{') q = i; break; }
+  }
+  return q === -1 ? { [p]: 'bx' } : { [p]: 'bm', [q]: 'bm' };
+}
+
+let paintKey = null;
+function paintHL() {
+  const v = src.value;
+  /* Si no cambió nada de lo que se dibuja (texto, cursor, foco, errores), no se rehace */
+  const key = [document.activeElement === src, src.selectionStart, src.selectionEnd, curLine, issueMarks.v === v ? issueMarks.list : null];
+  if (hlCache.v === v && paintKey && key.every((x, i) => x === paintKey[i])) return;
+  paintKey = key;
+  if (hlCache.v !== v) hlCache = Object.assign({ v }, hlClasses(v));
+  const { cls, groups } = hlCache;
+
+  /* Marcas que se suman a los colores: la llave emparejada y el subrayado de los errores */
+  const ext = braceMarks(v, groups, cls) || {};
+  if (issueMarks.v === v) {
+    issueMarks.list.forEach(is => {
+      if (!is.span) return;
+      const c = is.nivel === 'error' ? 'se' : 'sw';
+      for (let i = is.span[0]; i < is.span[1] && i < v.length; i++) {
+        if (v[i] === '\n') continue;
+        if (ext[i] !== 'se') ext[i] = ext[i] === 'bm' || ext[i] === 'bx' ? ext[i] + ' x-' + c : c;
+      }
+    });
+  }
+
+  /* Franja de cada pregunta: rq (pregunta) o rc (categoría), con inicio (rs) y fin (re) */
+  const blk = [];
+  groups.forEach(g => {
+    for (let li = g.la; li <= g.lb; li++) {
+      blk[li] = (g.cat ? 'rq rc' : 'rq') + (li === g.la ? ' rs' : '') + (li === g.lb ? ' re' : '');
+    }
+  });
+
+  const lines = [];
+  let i = 0;
+  v.split('\n').forEach((line, li) => {
+    let h = blk[li] ? '<div class="' + blk[li] + '">' : '<div>';
+    if (!line) h += '​';
+    for (let j = 0; j < line.length;) {
+      const c = cls[i + j], x = ext[i + j];
+      let k = j + 1;
+      while (k < line.length && cls[i + k] === c && ext[i + k] === x) k++;
+      const t = esc(line.slice(j, k));
+      const cl = (c ? 'h-' + c : '') + (x ? (c ? ' ' : '') + 'x-' + x : '');
+      h += cl ? '<span class="' + cl + '">' + t + '</span>' : t;
+      j = k;
+    }
+    lines.push(h + '</div>');
+    i += line.length + 1;
+  });
+
+  /* Solo se reemplazan las líneas que cambiaron */
+  const old = paintedLines;
+  let a = 0;
+  while (a < old.length && a < lines.length && old[a] === lines[a]) a++;
+  let b = 0;
+  while (b < old.length - a && b < lines.length - a && old[old.length - 1 - b] === lines[lines.length - 1 - b]) b++;
+  const kids = hlIn.children;
+  for (let k = old.length - b - 1; k >= a; k--) kids[k].remove();
+  const html = lines.slice(a, lines.length - b).join('');
+  if (html) {
+    if (a < kids.length) kids[a].insertAdjacentHTML('beforebegin', html);
+    else hlIn.insertAdjacentHTML('beforeend', html);
+  }
+  paintedLines = lines;
+
+  /* Línea del cursor */
+  const curEl = kids[curLine - 1] || null;
+  if (hlCurEl !== curEl) {
+    if (hlCurEl) hlCurEl.classList.remove('cur');
+    hlCurEl = curEl;
+  }
+  if (curEl && !curEl.classList.contains('cur')) curEl.classList.add('cur');
+}
+
+/* La capa de colores debe partir las líneas igual que el textarea: se le suma a su margen
+   derecho el ancho de la barra de desplazamiento del textarea */
+function fitHL() {
+  const cs = getComputedStyle(src);
+  const bar = src.offsetWidth - src.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+  hlIn.style.paddingRight = (parseFloat(cs.paddingRight) + bar) + 'px';
   syncGutter();
 }
-function syncGutter() { gutterIn.style.transform = 'translateY(' + (-src.scrollTop) + 'px)'; }
+
+/* ---------- Números de línea ----------
+   Cada número ocupa la misma altura que su línea en el editor (una línea larga se parte en
+   varias filas). Las alturas se toman de las líneas de la capa de colores. */
+let curLine = 1;
+function drawGutter() {
+  paintHL();
+  const hs = Array.from(hlIn.children, d => d.getBoundingClientRect().height);
+  const lvl = {};
+  lastRes.issues.forEach(i => { if (lvl[i.line] !== 'e') lvl[i.line] = i.nivel === 'error' ? 'e' : 'w'; });
+  /* Como en los colores, solo se tocan los números que cambiaron */
+  const g = gutterIn.children;
+  while (g.length > hs.length) g[g.length - 1].remove();
+  if (g.length < hs.length) {
+    let add = '';
+    for (let i = g.length; i < hs.length; i++) add += '<span>' + (i + 1) + '</span>';
+    gutterIn.insertAdjacentHTML('beforeend', add);
+  }
+  hs.forEach((h, i) => {
+    const s = g[i];
+    const c = [lvl[i + 1], i + 1 === curLine ? 'cur' : ''].filter(Boolean).join(' ');
+    if (s.className !== c) s.className = c;
+    if (s.style.height !== h + 'px') s.style.height = h + 'px';
+  });
+  syncGutter();
+}
+function syncGutter() {
+  const t = 'translateY(' + (-src.scrollTop) + 'px)';
+  gutterIn.style.transform = t;
+  hlIn.style.transform = t;
+}
 function markCurLine(n) {
   if (n === curLine) return;
   const s = gutterIn.children;
@@ -643,7 +975,7 @@ function markCurLine(n) {
 src.addEventListener('scroll', syncGutter);
 /* Si cambia el ancho del editor, las líneas se parten distinto: se vuelve a medir */
 let lastW = 0;
-new ResizeObserver(() => { if (src.clientWidth !== lastW) { lastW = src.clientWidth; drawGutter(); } }).observe(src);
+new ResizeObserver(() => { if (src.clientWidth !== lastW) { lastW = src.clientWidth; fitHL(); drawGutter(); } }).observe(src);
 if (document.fonts) document.fonts.ready.then(drawGutter);
 
 function goLine(n) {
@@ -668,6 +1000,8 @@ function updatePos() {
   for (let i = v.indexOf('\n'); i !== -1 && i < a; i = v.indexOf('\n', i + 1)) n++;
   posEl.textContent = 'Línea ' + n;
   markCurLine(n);
+  /* La línea del cursor y la llave emparejada cambian al moverse */
+  paintHL();
 }
 
 /* Mensaje breve bajo la barra (por ejemplo, cuando un botón no se puede usar ahí) */
@@ -1111,8 +1445,25 @@ document.addEventListener('keydown', e => {
 /* ======================================================================
    Eventos e inicio
    ====================================================================== */
-src.addEventListener('input', () => { schedule(); save(); });
+/* Los colores se actualizan en el mismo evento (si esperaran un fotograma, las letras recién
+   escritas tardarían en verse, porque el texto del textarea es transparente); el análisis y
+   la vista previa esperan al siguiente fotograma */
+let gutterFrame = 0;
+src.addEventListener('input', () => {
+  paintHL();
+  if (!gutterFrame) gutterFrame = requestAnimationFrame(() => { gutterFrame = 0; drawGutter(); });
+  schedule();
+  save();
+});
 ['keyup', 'click', 'select', 'focus', 'input'].forEach(ev => src.addEventListener(ev, updatePos));
+/* selectionchange también avisa cuando el cursor se mueve con una tecla mantenida. Puede
+   llegar muchas veces seguidas (por ejemplo, al pegar un texto largo): se atiende una vez
+   por fotograma */
+let posFrame = 0;
+src.addEventListener('selectionchange', () => {
+  if (!posFrame) posFrame = requestAnimationFrame(() => { posFrame = 0; updatePos(); });
+});
+src.addEventListener('blur', paintHL);
 
 /* Si el editor está abierto en otra pestaña (por ejemplo, desde el manual), se mantiene el mismo texto */
 window.addEventListener('storage', e => {

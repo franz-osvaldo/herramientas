@@ -18,8 +18,11 @@
 .ve .op li{display:flex;gap:10px;align-items:flex-start;padding:5px 8px;margin:2px 0;border-radius:8px}
 .ve .op li::before{content:"";flex:none;width:16px;height:16px;margin-top:5px;border:1.5px solid var(--soft);border-radius:50%}
 .ve .op.multi li::before{border-radius:3px}
-.ve .op li.ok{background:var(--accsoft)}
-.ve .op li.ok::before{background:var(--ink);border-color:var(--ink)}
+/* La correcta en verde, igual que en el editor (variables derivadas de la marca, como en styles.css) */
+.ve{--ok:light-dark(color-mix(in srgb,var(--verde) 55%,var(--grafito)),color-mix(in srgb,var(--verde) 70%,var(--crema)));--ok-bg:light-dark(color-mix(in srgb,var(--verde) 24%,var(--crema)),color-mix(in srgb,var(--verde) 30%,var(--grafito)))}
+.ve .op li.ok{background:var(--ok-bg)}
+.ve .op li.ok::before{background:var(--ok);border-color:var(--ok)}
+.ve .op li.ok .tag{border-color:var(--ok);color:var(--ok)}
 .ve .tag{font:500 12px/1 var(--title);margin-left:auto;padding:4px 7px;border:1px solid var(--ink);border-radius:999px;white-space:nowrap}
 .ve .fake{padding:8px 10px;margin:0 0 .6em;border:1.5px dashed var(--gris-medio);border-radius:8px;color:var(--soft);font-style:italic}
 .ve .fake.area{min-height:80px}
@@ -171,7 +174,7 @@
 
   <ol class="legend">
     <li><strong>Barra de herramientas.</strong> El menú <span class="ui"><svg class="i"><use href="#i-plus"/></svg> Nueva pregunta</span> inserta una pregunta de ejemplo del tipo que elijas, y los demás botones agregan respuestas, retroalimentación y más. Si dejas el puntero sobre un botón, aparece su nombre y el signo que escribe.</li>
-    <li><strong>Zona de escritura.</strong> Aquí escribes las preguntas en formato GIFT. Deja una <strong>línea en blanco</strong> entre una pregunta y la siguiente. A la izquierda está el número de cada línea; si una línea larga ocupa varias filas, el número aparece solo en la primera. Las líneas con un error tienen el número resaltado.</li>
+    <li><strong>Zona de escritura.</strong> Aquí escribes las preguntas en formato GIFT. Deja una <strong>línea en blanco</strong> entre una pregunta y la siguiente. A la izquierda está el número de cada línea; si una línea larga ocupa varias filas, el número aparece solo en la primera. Las líneas con un error tienen el número resaltado. El texto aparece en colores: las respuestas correctas en verde, las incorrectas en naranja, los porcentajes en azul y la retroalimentación en gris y cursiva. Cada pregunta lleva una franja a la izquierda que muestra dónde empieza y dónde termina, y si dejas el cursor junto a una llave, se resalta su pareja.</li>
     <li><strong>Panel de errores.</strong> Cuenta tus preguntas y lista los errores y avisos, cada uno con su número de línea. Al pulsar uno, el cursor salta a esa línea. A su derecha ves en qué línea está tu cursor.</li>
     <li><strong>Vista previa.</strong> Muestra cada pregunta como la verá el estudiante, con la respuesta correcta marcada y la retroalimentación. Si pulsas una pregunta, el editor salta a la línea donde la escribiste.</li>
     <li><strong>Modo claro u oscuro.</strong> Cambia los colores de la pantalla. El editor recuerda tu elección.</li>
@@ -450,6 +453,8 @@ Explica con tus palabras por qué es importante reciclar.{}</pre></div>
     <li><strong>Aviso:</strong> la pregunta se importará, pero quizá no como esperas. Léelo y decide.</li>
   </ul>
   <p>Cada mensaje dice en qué <strong>línea</strong> está el problema. Púlsalo y el cursor irá a esa línea, que queda seleccionada. También puedes buscarla tú: el número de cada línea está a la izquierda de la zona de escritura, y el de las líneas con errores aparece resaltado.</p>
+  <p>En la zona de escritura, el lugar exacto del problema aparece subrayado con una línea ondulada: naranja si es un error y gris si es un aviso.</p>
+  <div class="nota"><b>Los colores y las franjas también te avisan</b><p>El editor colorea el texto como lo leerá Moodle. Si un signo sale en color donde no lo esperabas (por ejemplo, un <code>~</code> naranja en medio de una retroalimentación), Moodle lo tomará como parte de la sintaxis y no como texto. Para que sea texto, escríbelo con <code>\</code> delante: <code>\~</code>. Y si dos preguntas comparten una misma franja a la izquierda, les falta la línea en blanco que las separa.</p></div>
 
   <h4>Los errores más comunes</h4>
   <div class="tw"><table class="tabla">
@@ -462,6 +467,7 @@ Explica con tus palabras por qué es importante reciclar.{}</pre></div>
       <tr><td>Los porcentajes suman…</td><td>En una pregunta de varias respuestas, los porcentajes de las correctas deben sumar 100.</td></tr>
       <tr><td>Usa punto decimal</td><td>En los números y porcentajes, escribe <code>3.14</code>, no <code>3,14</code>.</td></tr>
       <tr><td>Hay un <code>=</code> pegado al texto anterior</td><td>Es un aviso: si el <code>=</code> es parte del texto (como en <em>2+2=4</em>), escríbelo <code>\=</code>; si empieza otra respuesta, deja un espacio antes.</td></tr>
+      <tr><td>Después de la retroalimentación hay un <code>~</code> (o un <code>=</code>)</td><td>Es un aviso: Moodle no deja ese signo dentro de la retroalimentación, sino que empieza ahí una respuesta nueva. Por ejemplo, <code>~Venus#No: ~casi</code> crea la respuesta «casi». Si el signo es parte de la retroalimentación, escríbelo <code>\~</code> o <code>\=</code>.</td></tr>
     </tbody>
   </table></div>
   <div class="nota"><b>Las tarjetas con error</b><p>En la vista previa, la pregunta con un error lleva un borde naranja y el mensaje arriba. Si el error no deja entender la pregunta, verás «Corrige el error para ver cómo queda esta pregunta».</p></div>
