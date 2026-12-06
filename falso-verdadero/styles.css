@@ -1,0 +1,113 @@
+/* VOICE everyday learning tool, marca IA para todos: plana, cálida y calmada
+   IDEA a form on the left that fills a visible prompt on the right, so the teacher learns how a good prompt is built
+   PICTURE the split screen: grouped fields, and the prompt as plain text in labelled boxes, one per section
+   COLOUR crema ground, grafito ink, gris claro bars; naranja suave (accsoft) for markers still empty, naranja for the focused section
+   TYPE Poppins titles and UI + Lora help text; system monospace for the prompt
+   LAYOUT lockup and title on top, two equal panes filling the screen; stacked under 600px */
+
+/* Tokens de marca, botones y selector de modo: ver marca.css */
+
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding:18px max(3vw,16px) 14px}
+.logo{display:block;height:32px;width:auto;margin-bottom:10px}
+h1{font:700 32px/1.05 var(--title);letter-spacing:-.02em;margin:0}
+header p{margin:6px 0 0;color:var(--soft);font-size:16px;font-style:italic}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:0 max(3vw,16px) 16px;min-height:0}
+.pane{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;min-height:0;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:56px;padding:6px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.bar h2{font:600 15px/1 var(--title);margin:0;color:var(--soft)}
+.nota-bar{font:500 13px/1.3 var(--title);color:var(--soft)}
+
+/* Botón Copiar sin datos completos: se ve apagado, pero se puede enfocar y, al pulsarlo,
+   lleva al primer campo que falta */
+.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.btn.primary[aria-disabled=true]:hover{background:var(--naranja);border-color:var(--naranja)}
+
+/* ---------- Formulario ---------- */
+.form{flex:1;overflow:auto;padding:8px 20px 24px}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+.grupo{padding:20px 0 20px;border-bottom:1px solid var(--line)}
+/* La leyenda flotante se comporta como contenido normal y respeta el padding del grupo */
+.grupo>legend{float:left;width:100%;display:flex;flex-direction:column;gap:4px;padding:0 0 14px;font:600 19px/1.25 var(--title)}
+.grupo>legend+*{clear:both}
+.grupo>legend .sec{font:600 12px/1 var(--title);letter-spacing:.08em;color:var(--soft)}
+.campo{margin:16px 0 0}
+.campo>label,.campo>legend{display:block;padding:0;margin:0 0 6px;font:600 15px/1.3 var(--title)}
+.ayuda{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--soft)}
+.err{margin:6px 0 0;font:500 14px/1.4 var(--title);color:var(--ink)}
+.err:empty{display:none}
+.err::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--acc);vertical-align:0}
+
+input[type=text],input[type=number],textarea,select{display:block;width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--gris-medio);border-radius:10px;background:var(--src);color:var(--ink);font:16px/1.45 var(--text)}
+input[type=number]{width:8rem;font-family:var(--title);font-variant-numeric:tabular-nums}
+textarea{resize:vertical;min-height:6.5em}
+select{font-family:var(--title);font-weight:500;cursor:pointer;width:auto;min-width:14rem}
+input::placeholder,textarea::placeholder{color:var(--soft);opacity:.8;font-style:italic}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+[aria-invalid=true]>input,input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+
+
+/* Casillas de nivel cognitivo */
+.chks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.chk:hover{background:var(--surface)}
+.chk:has(input:checked){border-color:var(--ink)}
+.chk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+.chk input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.chk b{display:block;font:600 15px/1.3 var(--title)}
+.chk small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--soft)}
+#niveles[aria-invalid=true] .chk{border-color:var(--acc)}
+
+.fin{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:20px 0 0}
+.estado{flex:1 1 220px;margin:0;font:500 14px/1.4 var(--title);color:var(--soft)}
+/* Paso siguiente: aparece después de copiar el prompt */
+.sigue{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:16px 0 0;padding:14px 16px;border-left:4px solid var(--azul);border-radius:0 10px 10px 0;background:var(--surface)}
+.sigue[hidden]{display:none}
+.sigue p{flex:1 1 260px;margin:0;font-size:16px;line-height:1.5}
+.sigue b{display:block;margin-bottom:2px;font:600 15px/1.3 var(--title)}
+
+/* ---------- Vista previa del prompt ---------- */
+.out{flex:1;overflow:auto;padding:14px 16px 28px;background:var(--src)}
+.out:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.ps{position:relative;margin:0 0 10px;padding:10px 14px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.ps pre{margin:0;font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.ps .tit{font-weight:700}
+/* Sección a la que todavía le falta un campo: texto atenuado */
+.ps.pend pre{color:var(--soft)}
+/* Sección que alimenta el campo enfocado */
+.ps.activa{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+
+/* Marcadores de la herramienta: vacío (naranja suave con borde punteado) y lleno (subrayado suave) */
+.mk-vacio{background:var(--accsoft);color:var(--ink);outline:1.5px dashed var(--acc);outline-offset:-1.5px;border-radius:3px;padding:0 2px}
+.mk-lleno{color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--acc) 70%,transparent);text-decoration-thickness:2px;text-underline-offset:3px}
+.mk-bloque{color:var(--ink)}
+
+/* Anotación plegable de cada sección */
+.an{margin:-2px 0 8px}
+.an summary{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;margin-left:-10px;border-radius:8px;font:500 14px/1.3 var(--title);color:var(--soft);cursor:pointer;list-style:none}
+.an summary::-webkit-details-marker{display:none}
+.an summary::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.an[open] summary::before{transform:rotate(45deg)}
+.an summary:hover{background:var(--surface);color:var(--ink)}
+.an summary:focus-visible{outline:3px solid var(--ink);outline-offset:0}
+.an p{margin:4px 0 6px;padding:10px 14px;border-left:4px solid var(--azul);background:var(--surface);border-radius:0 8px 8px 0;font-size:16px;line-height:1.55}
+
+@media(max-width:600px){
+  html,body{height:auto}
+  main{grid-template-columns:minmax(0,1fr)}
+  .pane:last-child{height:80svh}
+  h1{font-size:28px}
+  .form{padding:4px 16px 20px}
+  .out{padding:12px}
+  .ps{padding:10px 12px}
+  .chks{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.ps,.an summary::before{transition:none}}
+@media(forced-colors:active){
+  .mk-vacio{outline-color:Highlight}
+  .ps.activa{border-color:Highlight}
+}
