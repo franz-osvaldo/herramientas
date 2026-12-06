@@ -14,7 +14,7 @@ const NIVELES = ['recordar', 'comprender', 'aplicar', 'analizar'];
 /* Secciones del prompt que alimenta cada campo (para resaltarlas al enfocarlo) */
 const SECCIONES_DE = {
   tema: ['tarea'],
-  npreg: ['tarea'],
+  npreg: ['tarea', 'formato'],
   nopc: ['tarea', 'ejemplos', 'formato'],
   estudiantes: ['contexto'],
   niveles: ['nivel'],

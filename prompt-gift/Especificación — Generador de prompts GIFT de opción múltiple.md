@@ -71,7 +71,7 @@ El prompt tiene dos tipos de marcadores. Los de la herramienta se reemplazan ant
 | Marcador | Sección | Campo de origen | Regla de llenado |
 | --- | --- | --- | --- |
 | `[TEMA]` | TAREA | Tema | Copia directa |
-| `[NÚMERO DE PREGUNTAS]` | TAREA | Número de preguntas | Copia directa |
+| `[NÚMERO DE PREGUNTAS]` | TAREA y FORMATO (regla 6) | Número de preguntas | Copia directa, en los dos lugares |
 | `[NÚMERO DE OPCIONES]` | TAREA y FORMATO (regla 6) | Número de opciones | Copia directa, en los dos lugares |
 | `[DESCRIPCIÓN DE LOS ESTUDIANTES]` | CONTEXTO | ¿Quiénes son tus estudiantes? | Copia directa |
 | `[INSTRUCCIÓN DE NIVELES COGNITIVOS]` | NIVEL COGNITIVO | Nivel cognitivo | Bloque generado (ver la sección siguiente) |
@@ -206,7 +206,7 @@ Los siguientes ejemplos muestran el formato y la calidad que se esperan. Imita s
 
 ## FORMATO DE RESPUESTA
 1. Un único bloque de código Markdown que contenga solo las preguntas en formato GIFT, listas para importar.
-2. Empieza tu respuesta directamente con el bloque de código.
+2. Después de las búsquedas, empieza tu respuesta directamente con el bloque de código, sin introducción.
 3. Asegúrate de que cada pregunta generada esté separada de la siguiente por UNA LÍNEA EN BLANCO. Cada pregunta tiene un título distinto. No introduzcas líneas en blanco dentro de una pregunta.
 4. Usa la siguiente plantilla para cada pregunta. Las PALABRAS EN MAYÚSCULA Y ENTRE CORCHETES son mis marcadores de posición. **Reemplaza mis marcadores de posición con tu respuesta**. La plantilla es:
 
@@ -215,7 +215,12 @@ Los siguientes ejemplos muestran el formato y la calidad que se esperan. Imita s
 5. Después del bloque, la lista de datos a verificar, con la fuente de cada uno:
    - [TÍTULO DE LA PREGUNTA]: [DATO VERIFICABLE] — [ENLACE A LA FUENTE]
    No incluyas enlaces ni citas dentro del bloque de código.
-6. Antes de entregar, resuelve cada pregunta y revisa que tenga una sola respuesta correcta, [NÚMERO DE OPCIONES] opciones, retroalimentación en todas ellas, ningún marcador sin reemplazar y los símbolos del contenido escapados. No incluyas esta revisión en tu respuesta.
+6. Antes de entregar, resuelve cada pregunta y revisa que:
+- haya [NÚMERO DE PREGUNTAS] preguntas, cada una con una sola respuesta correcta y [NÚMERO DE OPCIONES] opciones;
+- la respuesta correcta no sea más larga ni más completa que las incorrectas;
+- ninguna pregunta ni retroalimentación revele la respuesta de otra pregunta;
+- todas las opciones tengan retroalimentación, no quede ningún marcador sin reemplazar y los símbolos del contenido estén escapados.
+No incluyas esta revisión en tu respuesta.
 
 ## ESCAPE DE CARACTERES
 El importador GIFT interpreta algunos símbolos como instrucciones. Si uno de ellos aparece en el contenido sin una barra invertida delante, el importador lo confunde con la sintaxis y la pregunta se rompe.
