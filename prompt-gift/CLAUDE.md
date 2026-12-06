@@ -1,4 +1,4 @@
-# Generador de prompts GIFT
+# Generador de prompts GIFT de opción múltiple
 
 Formulario de 6 campos que arma un prompt para pedirle a una IA (ChatGPT, Gemini, Claude...) preguntas de opción múltiple en formato GIFT. El docente ve el prompt completo mientras escribe, con una anotación plegable por sección, para aprender prompting al usarlo.
 
