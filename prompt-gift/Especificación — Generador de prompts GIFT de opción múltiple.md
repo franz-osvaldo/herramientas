@@ -192,6 +192,7 @@ En todos los casos:
 
 ## VERACIDAD
 Una pregunta con un dato falso enseña un error. Por eso:
+- Antes de escribir las preguntas, busca en la web los datos que vas a usar: nombres, fechas, cifras, definiciones y procedimientos. Prefiere fuentes institucionales, académicas o especializadas, y no escribas un dato que no hayas podido confirmar. Si no tienes búsqueda web, usa solo hechos ampliamente documentados.
 - Usa solo hechos ampliamente documentados. Evita los detalles poco conocidos, los datos que cambian con el tiempo y las opiniones presentadas como hechos.
 - No uses afirmaciones absolutas como "el primero", "el único" o "inventó", salvo que sean indiscutibles.
 - Si dudas de un dato, escribe otra pregunta en lugar de arriesgarte.
@@ -211,8 +212,9 @@ Los siguientes ejemplos muestran el formato y la calidad que se esperan. Imita s
 
 «BLOQUE: PLANTILLA GIFT CON [NÚMERO DE OPCIONES] OPCIONES, DENTRO DE UN BLOQUE DE CÓDIGO»
 
-5. Después del bloque, la lista de datos a verificar, con este formato:
-- [TÍTULO DE LA PREGUNTA]: [DATOS VERIFICABLES DE ESA PREGUNTA]
+5. Después del bloque, la lista de datos a verificar, con la fuente de cada uno:
+   - [TÍTULO DE LA PREGUNTA]: [DATO VERIFICABLE] — [ENLACE A LA FUENTE]
+   No incluyas enlaces ni citas dentro del bloque de código.
 6. Antes de entregar, resuelve cada pregunta y revisa que tenga una sola respuesta correcta, [NÚMERO DE OPCIONES] opciones, retroalimentación en todas ellas, ningún marcador sin reemplazar y los símbolos del contenido escapados. No incluyas esta revisión en tu respuesta.
 
 ## ESCAPE DE CARACTERES
