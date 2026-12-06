@@ -325,6 +325,9 @@ function copiarRespaldo(texto) {
 }
 
 function copiar(btn) {
+  /* Se vuelve a armar con lo que tiene el formulario en este momento, por si el navegador
+     cambió un campo sin avisar (por ejemplo, al autocompletarlo) */
+  actualizar();
   if (!ultimo.listo) {
     ['tema', 'npreg', 'estudiantes', 'niveles'].forEach(c => tocados.add(c));
     const e = errores(leer());
@@ -347,10 +350,19 @@ function copiar(btn) {
       else $('sigue').scrollIntoView({ block: 'nearest', behavior });
     }
   };
-  const p = navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject();
-  p.then(listo).catch(() => {
+  /* Si no se pudo copiar, el portapapeles conserva lo anterior (quizá un prompt viejo):
+     hay que decirlo claramente, no solo en el botón */
+  const falla = () => {
+    flash(btn, 'No se pudo copiar');
+    estado.dataset.fijo = '1';
+    estado.textContent = 'No se pudo copiar el prompt: lo que pegues ahora sería lo que tenías copiado antes. Vuelve a pulsar Copiar prompt; si sigue fallando, prueba con otro navegador.';
+    $('sigue').hidden = true;
+  };
+  /* Sin el portapapeles moderno, el respaldo se usa de inmediato, mientras dura el clic */
+  if (!navigator.clipboard || !window.isSecureContext) return copiarRespaldo(texto) ? listo() : falla();
+  navigator.clipboard.writeText(texto).then(listo).catch(() => {
     if (copiarRespaldo(texto)) listo();
-    else flash(btn, 'No se pudo copiar');
+    else falla();
   });
 }
 
