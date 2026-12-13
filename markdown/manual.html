@@ -11,6 +11,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../marca/marca.css">
 <link rel="stylesheet" href="../marca/manual.css">
+<style>
+/* Colores de la zona de escritura en el dibujo de la pantalla (iguales a styles.css del editor) */
+.mock-src .m{color:var(--soft)}
+.mock-src .t{color:light-dark(color-mix(in srgb,var(--naranja) 65%,var(--grafito)),var(--naranja));text-shadow:.35px 0 0 currentColor,-.35px 0 0 currentColor}
+</style>
 </head>
 <body>
 
@@ -135,12 +140,12 @@ Prepara un cuestionario de **5 preguntas** sobre la célula.
           <svg class="i"><use href="#i-ol"/></svg><svg class="i"><use href="#i-ul"/></svg><svg class="i"><use href="#i-task"/></svg><svg class="i"><use href="#i-table"/></svg><svg class="i"><use href="#i-code"/></svg>
           <span class="mk" style="top:-14px;left:-12px">1</span>
         </div>
-        <pre class="mock-src"># Mi clase
+        <pre class="mock-src"><span class="t"># Mi clase</span>
 
-Hoy veremos **la célula**.
+Hoy veremos <span class="m">**</span><b>la célula</b><span class="m">**</span>.
 
-- Núcleo
-- Membrana<span class="mk" style="bottom:8px;right:8px">2</span></pre>
+<span class="m">-</span> Núcleo
+<span class="m">-</span> Membrana<span class="mk" style="bottom:8px;right:8px">2</span></pre>
       </div>
       <div class="mock-pane">
         <div class="mock-bar">Vista previa</div>
@@ -156,7 +161,7 @@ Hoy veremos **la célula**.
 
   <ol class="legend">
     <li><strong>Barra de herramientas.</strong> Botones para dar formato: títulos, negrita, listas, tablas y más. Si dejas el puntero sobre un botón, aparece su nombre y su atajo de teclado.</li>
-    <li><strong>Zona de escritura.</strong> Aquí escribes. Lo que ves en esta zona es Markdown: tu texto con los signos de formato.</li>
+    <li><strong>Zona de escritura.</strong> Aquí escribes. Lo que ves en esta zona es Markdown: tu texto con los signos de formato. Para que se lea mejor, los títulos aparecen en naranja y los signos (<code>**</code>, <code>-</code>, <code>[ ]( )</code>...) en gris, así tu texto queda en primer plano. Los colores solo te ayudan a leer: no se copian ni se guardan en el archivo.</li>
     <li><strong>Vista previa.</strong> Muestra cómo se verá tu texto ya formateado. Se actualiza mientras escribes.</li>
     <li><strong>Modo claro u oscuro.</strong> Cambia los colores de la pantalla. El editor recuerda tu elección.</li>
     <li><strong>Ayuda.</strong> Abre este manual en otra pestaña.</li>

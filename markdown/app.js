@@ -15,6 +15,8 @@ const dlBtn = document.getElementById('download');
 let rows = 5, sc = 1, sr = 1;
 
 function render() {
+  /* Los colores del editor van primero y no dependen de marked: funcionan aunque no cargue */
+  paintHL();
   if (!window.marked || !window.DOMPurify) {
     out.textContent = 'No se pudo cargar el intérprete de Markdown. Revisa tu conexión y recarga la página.';
     return;
@@ -35,6 +37,161 @@ function render() {
   });
   decorateCode();
 }
+
+/* ---------- Resaltado de sintaxis del editor ----------
+   El textarea va encima con el texto transparente y debajo, en .hl, el mismo texto con colores
+   (un <div> por línea). Criterio: los símbolos de Markdown se apagan (gris) y el texto queda en
+   primer plano; los títulos van en naranja. Cada carácter lleva una suma de marcas (bits):
+   M símbolo · H título · B negrita · I cursiva · S tachado · C código en línea. */
+const hlIn = document.getElementById('hlIn');
+const HM = 1, HH = 2, HB = 4, HI = 8, HS = 16, HC = 32;
+const HL_NAMES = [[HM, 'h-m'], [HH, 'h-h'], [HB, 'h-b'], [HI, 'h-i'], [HS, 'h-s'], [HC, 'h-c']];
+const hlCls = f => HL_NAMES.filter(([b]) => f & b).map(([, n]) => n).join(' ');
+const escHtml = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const HL_FENCE = /^ {0,3}(`{3,}|~{3,})/;
+const HL_DELIM = /^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+
+/* Negrita, cursiva, tachado, código y enlaces dentro de una línea, desde la posición from */
+function hlInline(line, from, f) {
+  const mark = (a, b, bit) => { for (let i = a; i < b; i++) f[i] |= bit; };
+  /* Copia de la línea donde lo ya resuelto se tapa, para que las reglas siguientes no lo tomen */
+  const t = Array.from(line, (c, i) => (i < from ? '\u0001' : c));
+  const tapar = (a, b) => { for (let i = a; i < b; i++) t[i] = '\u0001'; };
+  const each = (re, fn) => {
+    const s = t.join('');
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(s))) fn(m);
+  };
+
+  /* Código en línea: `texto`. Dentro no se interpreta nada más */
+  each(/(`+)([^`\u0001](?:[^\u0001]*?[^`\u0001])?)\1(?!`)/g, m => {
+    const a = m.index, k = m[1].length, b = a + m[0].length;
+    mark(a, a + k, HM); mark(a + k, b - k, HC); mark(b - k, b, HM); tapar(a, b);
+  });
+  /* Caracteres escapados: la barra en gris y el carácter queda como texto */
+  each(/\\[\\`*_{}\[\]()#+\-.!|~>]/g, m => { mark(m.index, m.index + 1, HM); tapar(m.index, m.index + 2); });
+  /* Enlaces e imágenes: [texto](dirección). Corchetes y dirección en gris; el texto, normal */
+  each(/(!?\[)([^\]]*)\](\([^)\s\u0001]*(?:\s+"[^"\u0001]*")?\))/g, m => {
+    const a = m.index, p = m[1].length, c = a + p + m[2].length, b = a + m[0].length;
+    mark(a, a + p, HM); mark(c, b, HM); tapar(a, a + p); tapar(c, b);
+  });
+  /* Negrita: **texto** o __texto__ (el guion bajo no vale dentro de una palabra) */
+  each(/(\*\*|__)(?=[^\s\u0001])([\s\S]*?[^\s\u0001])\1/g, m => {
+    const a = m.index, b = a + m[0].length;
+    if (m[1] === '__' && (/\w/.test(line[a - 1] || '') || /\w/.test(line[b] || ''))) return;
+    mark(a, a + 2, HM); mark(a + 2, b - 2, HB); mark(b - 2, b, HM); tapar(a, a + 2); tapar(b - 2, b);
+  });
+  /* Tachado: ~~texto~~ */
+  each(/~~(?=[^\s\u0001])([\s\S]*?[^\s\u0001])~~/g, m => {
+    const a = m.index, b = a + m[0].length;
+    mark(a, a + 2, HM); mark(a + 2, b - 2, HS); mark(b - 2, b, HM); tapar(a, a + 2); tapar(b - 2, b);
+  });
+  /* Cursiva: *texto* o _texto_ */
+  each(/([*_])(?=[^\s\u0001*_])([\s\S]*?[^\s\u0001])\1(?![*_])/g, m => {
+    const a = m.index, b = a + m[0].length;
+    if (m[1] === '_' && (/\w/.test(line[a - 1] || '') || /\w/.test(line[b] || ''))) return;
+    mark(a, a + 1, HM); mark(a + 1, b - 1, HI); mark(b - 1, b, HM); tapar(a, a + 1); tapar(b - 1, b);
+  });
+}
+
+/* Marcas de una línea normal (fuera de bloques de código y tablas) */
+function hlLine(line, f) {
+  let p = 0;
+  /* Citas: uno o varios > al inicio */
+  const q = line.match(/^(?: {0,3}> ?)+/);
+  if (q) {
+    for (let i = 0; i < q[0].length; i++) if (line[i] === '>') f[i] |= HM;
+    p = q[0].length;
+  }
+  const rest = line.slice(p);
+  /* Título: toda la línea en naranja, también los # */
+  if (/^ {0,3}#{1,6}(?=\s|$)/.test(rest)) { for (let i = p; i < line.length; i++) f[i] |= HH; return; }
+  /* Línea horizontal: --- *** ___ */
+  if (/^ {0,3}([-*_])(?: *\1){2,} *$/.test(rest)) { for (let i = p; i < line.length; i++) f[i] |= HM; return; }
+  /* Viñeta o número de lista, con la casilla de tarea si la hay */
+  const li = rest.match(/^(\s*)([-*+]|\d{1,9}[.)])(?=\s|$)(\s+\[[ xX]\](?=\s|$))?/);
+  if (li) {
+    for (let i = p + li[1].length; i < p + li[0].length; i++) if (line[i] !== ' ') f[i] |= HM;
+    p += li[0].length;
+  }
+  hlInline(line, p, f);
+}
+
+/* Marcas de todo el texto: una lista de líneas, cada una con sus marcas y si es de un bloque de código */
+function hlLines(v) {
+  const lines = v.split('\n');
+  const res = lines.map(l => ({ l, f: new Uint8Array(l.length), kb: false }));
+  let fence = null, table = false;
+  res.forEach((r, i) => {
+    const l = r.l, all = bit => r.f.fill(bit);
+    if (fence) {
+      r.kb = true;
+      const m = l.match(/^ {0,3}(`{3,}|~{3,})\s*$/);
+      if (m && m[1][0] === fence[0] && m[1].length >= fence.length) { fence = null; all(HM); }
+      return;
+    }
+    const m = l.match(HL_FENCE);
+    if (m && !(m[1][0] === '`' && l.slice(m[0].length).includes('`'))) { fence = m[1]; r.kb = true; all(HM); table = false; return; }
+    /* Tabla: una fila con | seguida de la fila de guiones; sigue hasta una línea en blanco */
+    if (!l.trim()) table = false;
+    const next = lines[i + 1];
+    if (!table && l.includes('|') && next !== undefined && next.includes('|') && HL_DELIM.test(next)) table = true;
+    if (table) {
+      if (HL_DELIM.test(l) && l.includes('-')) { all(HM); return; }
+      for (let k = 0; k < l.length; k++) if (l[k] === '|' && l[k - 1] !== '\\') r.f[k] |= HM;
+      hlInline(l, 0, r.f);
+      return;
+    }
+    hlLine(l, r.f);
+  });
+  return res;
+}
+
+let hlText = null, hlPainted = [];
+function paintHL() {
+  const v = src.value;
+  if (v === hlText) return;
+  hlText = v;
+  const lines = hlLines(v).map(({ l, f, kb }) => {
+    let h = kb ? '<div class="kb">' : '<div>';
+    if (!l) h += '​';
+    for (let j = 0; j < l.length;) {
+      let k = j + 1;
+      while (k < l.length && f[k] === f[j]) k++;
+      const t = escHtml(l.slice(j, k));
+      h += f[j] ? '<span class="' + hlCls(f[j]) + '">' + t + '</span>' : t;
+      j = k;
+    }
+    return h + '</div>';
+  });
+  /* Solo se reemplazan las líneas que cambiaron */
+  const old = hlPainted;
+  let a = 0;
+  while (a < old.length && a < lines.length && old[a] === lines[a]) a++;
+  let b = 0;
+  while (b < old.length - a && b < lines.length - a && old[old.length - 1 - b] === lines[lines.length - 1 - b]) b++;
+  const kids = hlIn.children;
+  for (let k = old.length - b - 1; k >= a; k--) kids[k].remove();
+  const html = lines.slice(a, lines.length - b).join('');
+  if (html) {
+    if (a < kids.length) kids[a].insertAdjacentHTML('beforebegin', html);
+    else hlIn.insertAdjacentHTML('beforeend', html);
+  }
+  hlPainted = lines;
+}
+
+/* La capa de colores se mueve con el texto y parte las líneas igual que el textarea: se suma a
+   su margen derecho el ancho de la barra de desplazamiento */
+function syncHL() { hlIn.style.transform = 'translateY(' + (-src.scrollTop) + 'px)'; }
+function fitHL() {
+  const cs = getComputedStyle(src);
+  const bar = src.offsetWidth - src.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+  hlIn.style.paddingRight = (parseFloat(cs.paddingRight) + bar) + 'px';
+  syncHL();
+}
+src.addEventListener('scroll', syncHL);
+new ResizeObserver(fitHL).observe(src);
 
 /* Bloques de código de la vista previa: colores de sintaxis + cabecera con lenguaje y botón Copiar */
 const LANG_NAMES = { python: 'Python', javascript: 'JavaScript', js: 'JavaScript', html: 'HTML', css: 'CSS', sql: 'SQL', java: 'Java', cpp: 'C++', json: 'JSON' };

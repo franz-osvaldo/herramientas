@@ -1,7 +1,7 @@
 /* VOICE everyday learning tool, marca IA para todos: plana, cálida y calmada
    IDEA a two-page notebook: raw manuscript on the left, typeset page on the right
    PICTURE the live split editor itself, with the table grid picker
-   COLOUR crema ground, grafito ink, gris claro bars, naranja only for selection and quotes
+   COLOUR crema ground, grafito ink, gris claro bars, naranja for selection, quotes and headings in the source; markdown signs in gris
    TYPE Poppins titles and UI + Lora text; system monospace only for the source
    LAYOUT lockup and title on top, two equal panes filling the screen; stacked under 600px */
 
@@ -27,9 +27,38 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1
 .tool::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:0;white-space:nowrap;background:var(--ink);color:var(--bg);font:500 13px/1 var(--title);padding:7px 9px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s}
 .tool:hover::after,.tool:focus-visible::after{opacity:1}
 .tool[aria-expanded=true]::after{opacity:0}
-textarea{flex:1;width:100%;border:0;resize:none;padding:18px 20px;background:var(--src);color:var(--ink);font:15px/1.65 var(--mono);tab-size:2;outline:none}
-textarea::placeholder{color:var(--soft)}
+/* Resaltado de sintaxis: el textarea va encima con el texto transparente (solo se ven el cursor
+   y la selección) y debajo, en .hl, el mismo texto con colores. Ambos deben partir las líneas
+   igual: misma letra, mismo padding y mismas reglas de ajuste. */
+.code{position:relative;flex:1;display:flex;min-width:0;min-height:0;background:var(--src)}
+.hl{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hl-in,textarea{padding:18px 20px;font:15px/1.65 var(--mono);tab-size:2;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:normal}
+.hl-in{color:var(--ink);will-change:transform}
+.hl-in>div{position:relative}
+textarea{position:relative;flex:1;width:100%;min-height:0;margin:0;border:0;resize:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink);outline:none}
+textarea::placeholder{color:var(--soft);-webkit-text-fill-color:var(--soft)}
+textarea::selection{background:color-mix(in srgb,var(--acc) 35%,transparent);color:transparent;-webkit-text-fill-color:transparent}
 textarea:focus-visible{box-shadow:inset 0 0 0 1px var(--acc)}
+
+/* Colores del resaltado. Criterio: el texto manda y los símbolos de Markdown se apagan en gris;
+   solo los títulos van en naranja, para encontrarlos al recorrer el documento. En modo claro el
+   naranja se oscurece con grafito para llegar a 4.5:1 sobre el fondo del editor (el naranja puro
+   da 2.8:1). Las negritas se simulan con text-shadow: una negrita real puede cambiar el ancho de
+   las letras y desalinear el texto de colores respecto del cursor. */
+body{--hl-h:light-dark(color-mix(in srgb,var(--naranja) 65%,var(--grafito)),var(--naranja))}
+.h-m{color:var(--soft)}
+.h-h{color:var(--hl-h)}
+.h-h,.h-b{text-shadow:.35px 0 0 currentColor,-.35px 0 0 currentColor}
+.h-i{font-style:italic}
+.h-s{text-decoration:line-through;text-decoration-color:var(--soft)}
+.h-c{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:3px}
+/* Líneas de un bloque de código (con sus cercas ```): fondo suave, sin otros colores */
+.hl-in>.kb{background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:-8px 0 0 color-mix(in srgb,var(--ink) 5%,transparent),8px 0 0 color-mix(in srgb,var(--ink) 5%,transparent)}
+/* Alto contraste de Windows: sin colores propios, el texto vuelve al textarea */
+@media(forced-colors:active){
+  .hl{visibility:hidden}
+  textarea{color:CanvasText;-webkit-text-fill-color:CanvasText}
+}
 .out{flex:1;overflow:auto;padding:18px 28px 28px;overflow-wrap:anywhere}
 .out>:first-child{margin-top:0}
 .out h1{font:700 28px/1.15 var(--title);letter-spacing:-.01em;margin:.2em 0 .6em}
@@ -104,5 +133,5 @@ html[data-modo=oscuro] .out a{color:var(--naranja)}
 .size{margin-top:12px;text-align:center}
 .size b{display:block;font:600 17px/1.2 var(--title);font-variant-numeric:tabular-nums}
 .size small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
-@media(max-width:600px){.bar h2,.bar .sep:first-of-type{display:none}html,body{height:auto}main{grid-template-columns:minmax(0,1fr)}.pane{height:60svh}h1{font-size:28px}.out{padding:16px}textarea{padding:14px}}
+@media(max-width:600px){.bar h2,.bar .sep:first-of-type{display:none}html,body{height:auto}main{grid-template-columns:minmax(0,1fr)}.pane{height:60svh}h1{font-size:28px}.out{padding:16px}.hl-in,textarea{padding:14px}}
 @media(prefers-reduced-motion:reduce){.tool::after{transition:none}}

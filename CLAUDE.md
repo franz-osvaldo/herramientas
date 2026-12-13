@@ -9,7 +9,7 @@ Herramientas web sencillas para docentes, con la marca personal "IA para todos" 
   - `marca.css`: tokens (colores, fuentes), botones `.btn` / `.btn.primary`, logo y selector de modo `.modo`.
   - `marca.js`: modo claro/oscuro. Se carga en el `<head>` sin `defer`, para que la página no parpadee al cargar.
   - `manual.css` y `manual.js`: estructura común de los manuales (índice, ejemplos "Escribes → Ves", ilustración de la pantalla, preguntas frecuentes, impresión de la chuleta).
-- `markdown/`: editor Markdown (terminado).
+- `markdown/`: editor Markdown (terminado). Tiene resaltado de sintaxis con la misma técnica que el editor GIFT (capa `.hl` bajo el textarea transparente, código copiado, no compartido): títulos en naranja oscurecido para el modo claro, signos de Markdown en gris (`--soft`), sin línea del cursor, sin números de línea y sin colores dentro de los bloques de código (decisiones del docente).
 - `formato-gift/`: editor GIFT para Moodle (terminado, ver su CLAUDE.md).
 - `prompt-gift/`: generador de prompts para pedir a una IA preguntas GIFT de opción múltiple (ver su CLAUDE.md). Además de los cuatro archivos de siempre, tiene `prompt.js` con el texto del prompt.
 - `falso-verdadero/`: generador de prompts para pedir a una IA preguntas GIFT de verdadero o falso (ver su CLAUDE.md). Es independiente de `prompt-gift/`: tiene sus propios archivos y no comparte código ni textos con él, aunque se parezcan. Una corrección en uno no se copia al otro salvo que se pida.
