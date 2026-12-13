@@ -16,7 +16,7 @@ Estado: terminado. Faltan las pruebas del prompt con IA reales (plan de pruebas 
   - Recorte de ejemplos (`recortar`): conserva la correcta, las primeras N−1 líneas `~` y la retroalimentación general. Por eso, en `prompt.js`, las incorrectas van de más a menos creíble.
   - El botón Copiar usa `aria-disabled` (no `disabled`) para que se pueda enfocar: si falta algo, al pulsarlo muestra los mensajes y lleva al primer campo que falta. Los mensajes aparecen al salir de un campo o al pulsar Copiar, no al cargar.
   - `SECCIONES_DE` dice qué secciones resalta cada campo al enfocarlo. Solo se desplaza la vista previa, nunca la página.
-  - Borrador del formulario en `localStorage` con la clave `prompt-gift-borrador`.
+  - Borrador del formulario en `localStorage` con la clave `prompt-gift-borrador` (se conserva el nombre de la carpeta anterior para no perder borradores).
 - Colores de la vista previa: marcador vacío en `--accsoft` con borde punteado `--acc` (la marca no tiene amarillo, se decidió así); valor del formulario subrayado en naranja; sección incompleta en `--soft`; sección activa con borde `--acc`.
 - El paso al Editor GIFT es solo un enlace, en el bloque "Siguiente paso" (`#sigue`) que aparece bajo el formulario después de copiar. No va en la cabecera junto a Copiar, porque parecía que el editor servía para el prompt: el editor revisa la respuesta de la IA, no el prompt. Se descartó escribir en `editor-gift-borrador` para no borrar un borrador que el docente tenga a medias.
 

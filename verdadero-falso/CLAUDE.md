@@ -8,7 +8,7 @@ Estado: terminado. Faltan las pruebas del prompt con IA reales (plan de pruebas 
 
 ## Independiente del generador de opción múltiple
 
-Nació como copia de `prompt-gift/`, pero es una herramienta aparte: **no comparte archivos con ella** (decisión del docente: se prefiere la redundancia a la reutilización). Los textos que hoy coinciden (ROL, CONTEXTO, NIVEL...) pueden cambiar en una sin tocar la otra. Un arreglo en una no se copia a la otra salvo que se pida.
+Nació como copia del generador de opción múltiple (`opcion-multiple/`), pero es una herramienta aparte: **no comparte archivos con ella** (decisión del docente: se prefiere la redundancia a la reutilización). Los textos que hoy coinciden (ROL, CONTEXTO, NIVEL...) pueden cambiar en una sin tocar la otra. Un arreglo en una no se copia a la otra salvo que se pida.
 
 ## Cómo está hecho
 
@@ -20,7 +20,7 @@ Nació como copia de `prompt-gift/`, pero es una herramienta aparte: **no compar
   - `armar()` divide cada sección en partes (texto fijo y marcadores). De ahí salen `textoPlano()`, lo que se copia, y `pintar()`, la vista previa, construida con nodos y `textContent` (sin HTML, sin DOMPurify).
   - El botón Copiar usa `aria-disabled` para que se pueda enfocar: si falta algo, muestra los mensajes y lleva al primer campo que falta. Al copiar vuelve a armar el prompt; si la copia falla, lo dice en un mensaje fijo.
   - `SECCIONES_DE` dice qué secciones resalta cada campo al enfocarlo. Solo se desplaza la vista previa, nunca la página.
-  - Borrador del formulario en `localStorage` con la clave `falso-verdadero-borrador`.
+  - Borrador del formulario en `localStorage` con la clave `falso-verdadero-borrador` (se conserva el nombre de la carpeta anterior para no perder borradores).
 - Colores de la vista previa: marcador vacío en `--accsoft` con borde punteado `--acc` (la especificación dice amarillo, pero la marca no lo tiene); valor del formulario subrayado en naranja; sección incompleta en `--soft`; sección activa con borde `--acc`.
 - El paso al Editor GIFT es un enlace en el bloque "Siguiente paso" (`#sigue`), que aparece bajo el formulario después de copiar, no un botón en la cabecera.
 

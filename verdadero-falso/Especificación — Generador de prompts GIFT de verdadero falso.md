@@ -332,7 +332,7 @@ Son las mismas instrucciones que en opción múltiple, adaptadas a esta herramie
 - [ ] Los tres ejemplos aparecen completos, en orden, cada uno con su título "### EJEMPLO n" y en un bloque de código.
 - [ ] El texto copiado conserva todas las barras invertidas (`\=`, `\{`, `\}`) y no contiene ningún marcador de la herramienta.
 - [ ] El texto copiado conserva intactos los marcadores de la plantilla GIFT y de la lista de datos.
-- [ ] La herramienta no usa archivos de `prompt-gift/`: todo su texto y su código están en su propia carpeta.
+- [ ] La herramienta no usa archivos de `opcion-multiple/`: todo su texto y su código están en su propia carpeta.
 - [ ] Las validaciones, el botón Copiar, el resaltado de secciones y los temas claro y oscuro funcionan igual que en opción múltiple.
 - [ ] El home muestra la nueva herramienta, y el enlace "Abrir el Editor GIFT", que aparece después de copiar, lleva al editor.
 
