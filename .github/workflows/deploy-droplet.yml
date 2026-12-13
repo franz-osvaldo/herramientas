@@ -6,16 +6,24 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: publicar-droplet
   cancel-in-progress: false
 
 jobs:
   publicar:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
     steps:
       - name: Descargar el código del repositorio
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Preparar la clave SSH
         env:
@@ -29,10 +37,13 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
-      - name: Publicar con rsync (PRUEBA, no cambia nada)
+      - name: Publicar con rsync (PRUEBA)
         run: |
-          rsync -avn --delete \
+          rsync -avn --delete --checksum --itemize-changes \
             --exclude='.*' \
             --exclude='*.md' \
-            -e "ssh -i ~/.ssh/deploy_key" \
+            -e "ssh -i ~/.ssh/deploy_key \
+              -o StrictHostKeyChecking=yes \
+              -o IdentitiesOnly=yes \
+              -o BatchMode=yes" \
             ./ franz@165.227.221.211:/var/www/herramientas/
