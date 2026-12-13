@@ -13,7 +13,6 @@ Herramientas web sencillas para docentes, con la marca personal "IA para todos" 
 - `formato-gift/`: editor GIFT para Moodle (terminado, ver su CLAUDE.md).
 - `opcion-multiple/`: generador de prompts para pedir a una IA preguntas GIFT de opción múltiple (ver su CLAUDE.md). Además de los cuatro archivos de siempre, tiene `prompt.js` con el texto del prompt.
 - `verdadero-falso/`: generador de prompts para pedir a una IA preguntas GIFT de verdadero o falso (ver su CLAUDE.md). Es independiente de `opcion-multiple/`: tiene sus propios archivos y no comparte código ni textos con él, aunque se parezcan. Una corrección en uno no se copia al otro salvo que se pida.
-- `prompt-gift/` y `falso-verdadero/`: nombres antiguos de los dos generadores. Solo tienen páginas que redirigen a la dirección nueva, para no romper los enlaces ya compartidos. No pongas nada más en ellas.
 
 Cada herramienta es una carpeta con `index.html`, `app.js`, `styles.css` y `manual.html`, y enlaza la marca con rutas relativas (`../marca/marca.css`).
 

@@ -20,7 +20,7 @@ Nació como copia del generador de opción múltiple (`opcion-multiple/`), pero 
   - `armar()` divide cada sección en partes (texto fijo y marcadores). De ahí salen `textoPlano()`, lo que se copia, y `pintar()`, la vista previa, construida con nodos y `textContent` (sin HTML, sin DOMPurify).
   - El botón Copiar usa `aria-disabled` para que se pueda enfocar: si falta algo, muestra los mensajes y lleva al primer campo que falta. Al copiar vuelve a armar el prompt; si la copia falla, lo dice en un mensaje fijo.
   - `SECCIONES_DE` dice qué secciones resalta cada campo al enfocarlo. Solo se desplaza la vista previa, nunca la página.
-  - Borrador del formulario en `localStorage` con la clave `falso-verdadero-borrador` (se conserva el nombre de la carpeta anterior para no perder borradores).
+  - Borrador del formulario en `localStorage` con la clave `falso-verdadero-borrador` (nombre de la carpeta anterior; se conserva para no perder borradores).
 - Colores de la vista previa: marcador vacío en `--accsoft` con borde punteado `--acc` (la especificación dice amarillo, pero la marca no lo tiene); valor del formulario subrayado en naranja; sección incompleta en `--soft`; sección activa con borde `--acc`.
 - El paso al Editor GIFT es un enlace en el bloque "Siguiente paso" (`#sigue`), que aparece bajo el formulario después de copiar, no un botón en la cabecera.
 
