@@ -39,7 +39,7 @@ jobs:
 
       - name: Publicar con rsync (PRUEBA)
         run: |
-          rsync -avn --delete --checksum --itemize-changes \
+          rsync -av --delete --checksum --itemize-changes \
             --exclude='.*' \
             --exclude='*.md' \
             -e "ssh -i ~/.ssh/deploy_key \
